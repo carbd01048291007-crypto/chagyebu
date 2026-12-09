@@ -173,7 +173,8 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 </main>
 
 <div class="fab" id="fab"><button class="c" id="fabCap">📷 완료 캡처</button><button class="e" id="fabExp">− 경비</button><button class="p" id="fabTrip">+ 운행</button></div>
-<input type="file" id="capFile" accept="image/*" class="hide">
+<!-- multiple: 안드로이드 크롬에서 카메라/파일 대신 사진(갤러리) 고르기 화면이 바로 열림 -->
+<input type="file" id="capFile" accept="image/*" multiple class="hide">
 
 <nav><button data-t="home" class="on"><b>📊</b>한눈에</button><button data-t="calc"><b>🧮</b>요금계산</button><button data-t="set"><b>⚙️</b>설정</button></nav>
 
@@ -366,7 +367,7 @@ function showTab(t) {
 
 // ---------- 시트 공통 ----------
 const openSheet = id => $(id).classList.add('show');
-$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) s.classList.remove('show'); }));
+$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) { s.classList.remove('show'); if (s.id === 'tripSheet') capQueue = []; } }));
 function chips(el, list, val, onPick) {
   el.innerHTML = list.map(n => `<button type="button" class="${n === val ? 'on' : ''}">${n}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; [...el.children].forEach(x => x.classList.toggle('on', x === b)); onPick(b.textContent); };
@@ -408,6 +409,7 @@ $('#tSave').onclick = () => {
   const i = DB.trips.findIndex(x => x.id === rec.id); if (i >= 0) DB.trips[i] = rec; else DB.trips.push(rec);
   DB.settings.lastKind = rec.kind; DB.settings.lastApp = rec.app; save();
   $('#tripSheet').classList.remove('show'); cur = new Date(workDay(rec.t) + 'T12:00'); showTab('home'); toast('저장했어요');
+  if (capQueue.length) setTimeout(nextCapture, 400);
 };
 $('#tDel').onclick = () => { if (!confirm('이 운행 기록을 지울까요?')) return; DB.trips = DB.trips.filter(x => x.id !== T.id); save(); $('#tripSheet').classList.remove('show'); render(); toast('지웠어요'); };
 $('#fabTrip').onclick = () => openTrip();
@@ -449,26 +451,37 @@ function parseText(txt, when) {
   if (when) pre.t = localDT(new Date(when));
   return pre;
 }
-let tessLoading = null;
+let tessLoading = null, ocrWorker = null;
 function loadTess() {
   if (window.Tesseract) return Promise.resolve();
   return tessLoading = tessLoading || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = ok; s.onerror = () => no(new Error('인터넷 연결을 확인해 주세요')); document.head.appendChild(s); });
 }
-async function readImage(blob, when) {
+async function readImage(blob, when, left = 0) {
   openTrip(null, { _ocr: true });
+  const more = left ? `<br>📚 남은 캡처 ${left}장 — 저장하면 다음 장을 읽어요.` : '';
   const box = $('#ocrBox'); box.classList.remove('hide');
   box.innerHTML = '📷 캡처에서 글자를 읽는 중이에요… (처음 한 번은 20~40초 걸려요)';
   try {
     await loadTess();
-    const { data } = await Tesseract.recognize(blob, 'kor+eng');
-    const pre = parseText(data.text, when);
+    // 앱 화면은 글자가 띄엄띄엄 있어서 '흩어진 글자' 모드(11)가 가장 잘 읽음, 못 읽으면 자동(3)으로 한 번 더
+    ocrWorker = ocrWorker || await Tesseract.createWorker('kor+eng');
+    let pre;
+    for (const psm of ['11', '3']) {
+      await ocrWorker.setParameters({ tessedit_pageseg_mode: psm });
+      const { data } = await ocrWorker.recognize(blob);
+      pre = parseText(data.text, when);
+      if (pre.fare) break;
+    }
     openTrip(null, pre);
     box.classList.remove('hide');
-    box.innerHTML = pre.fare ? `✅ 캡처에서 <b>${won(pre.fare)}원</b>${pre.app ? ` · ${pre.app}` : ''}을(를) 읽었어요. 맞는지 확인하고 <b>저장</b>을 누르세요.` : '⚠️ 금액을 못 읽었어요. 직접 넣어 주세요.';
+    box.innerHTML = pre.fare ? `✅ 캡처에서 <b>${won(pre.fare)}원</b>${pre.app ? ` · ${pre.app}` : ''}을(를) 읽었어요. 맞는지 확인하고 <b>저장</b>을 누르세요.${more}` : '⚠️ 금액을 못 읽었어요. 직접 넣어 주세요.' + more;
   } catch (err) { box.innerHTML = '⚠️ 글자를 못 읽었어요: ' + err.message + ' — 직접 넣어 주세요.'; }
 }
 $('#fabCap').onclick = () => $('#capFile').click();
-$('#capFile').onchange = e => { const f = e.target.files[0]; if (f) readImage(f, f.lastModified); e.target.value = ''; };
+// 여러 장 고르면 한 장씩 차례로 읽고, 저장하면 다음 장으로
+let capQueue = [];
+function nextCapture() { const f = capQueue.shift(); if (f) readImage(f, f.lastModified, capQueue.length); }
+$('#capFile').onchange = e => { capQueue = [...e.target.files].sort((a, b) => a.lastModified - b.lastModified); e.target.value = ''; nextCapture(); };
 async function checkShared() {
   if (!location.search.includes('shared=1') || !('caches' in window)) return;
   history.replaceState(null, '', location.pathname);
