@@ -405,7 +405,8 @@ $('#tFee').oninput = () => { feeTouched = true; tripCalc(); };
 $('#tSave').onclick = () => {
   const fare = +$('#tFare').value || 0;
   if (!fare) { toast('운행료를 넣어 주세요'); return; }
-  const rec = { id: T.id || uid(), kind: T.kind, app: T.app, fare, fee: +$('#tFee').value || 0, move: +$('#tMove').value || 0, moveType: $('#tMoveType').value, t: $('#tTime').value || localDT(new Date()), from: $('#tFrom').value.trim(), to: $('#tTo').value.trim(), memo: $('#tMemo').value.trim() };
+  const rec = { id: T.id || uid(), kind: T.kind, app: T.app, fare, fee: +$('#tFee').value || 0, move: +$('#tMove').value || 0, moveType: $('#tMoveType').value, t: $('#tTime').value || localDT(new Date()), from: $('#tFrom').value.trim(), to: $('#tTo').value.trim(), memo: $('#tMemo').value.trim(), order: T.order || '' };
+  if (!T.id && rec.order && DB.trips.some(x => x.order === rec.order) && !confirm(`오더 ${rec.order}는 이미 저장했어요. 그래도 한 번 더 저장할까요?`)) return;
   const i = DB.trips.findIndex(x => x.id === rec.id); if (i >= 0) DB.trips[i] = rec; else DB.trips.push(rec);
   DB.settings.lastKind = rec.kind; DB.settings.lastApp = rec.app; save();
   $('#tripSheet').classList.remove('show'); cur = new Date(workDay(rec.t) + 'T12:00'); showTab('home'); toast('저장했어요');
@@ -451,6 +452,40 @@ function parseText(txt, when) {
   if (when) pre.t = localDT(new Date(when));
   return pre;
 }
+// 주소 앞 꼬리표 정리: "[예약 12:50]탁)스타리아)제주항 9부두" → 주소 "제주항 9부두", 종류 탁송, 메모 "스타리아"
+function cleanAddr(s, pre) {
+  s = s.replace(/^\s*\[[^\]]*\]\s*/, '');
+  const tags = [];
+  let m;
+  while ((m = s.match(/^\s*([^)\s]{1,8})\)\s*/))) { tags.push(m[1]); s = s.slice(m[0].length); }
+  tags.forEach(t => {
+    if (/^(탁|확|탁송|축)$/.test(t)) pre.kind = '탁송';
+    else if (/^대$|^대리$/.test(t)) pre.kind = '대리';
+    else pre.car = t;
+  });
+  return s.trim();
+}
+// 표 모양 콜카드(아이드라이버 등): 오른쪽 값 칸만 잘라서 줄 단위로 읽음
+const CARD_RE = /상\s*황\s*실|발\s*주\s*처|배\s*차\s*취\s*소|픽업\s*\/?\s*지원|출발지도|완료후|주유\s*영수증|요금구분|오더정보|내비연동|운전도우미/;
+async function readCard(blob, pre) {
+  const img = await createImageBitmap(blob), W = img.width, H = img.height;
+  await ocrWorker.setParameters({ tessedit_pageseg_mode: '4' });
+  const { data } = await ocrWorker.recognize(blob, { rectangle: { left: Math.round(W * 0.26), top: Math.round(H * 0.2), width: Math.round(W * 0.72), height: Math.round(H * 0.68) } }, { text: true, blocks: true });
+  const lines = (data.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines)).map(l => ({ y: l.bbox.y0, t: l.text.trim() })).filter(l => l.t);
+  // 줄 사이가 넓으면 다른 칸(행)
+  const rows = [];
+  lines.forEach(l => { const last = rows[rows.length - 1]; if (last && l.y - last.y < H * 0.046) { last.t += (/[가-힣]$/.test(last.t) && /^[가-힣]/.test(l.t) ? '' : ' ') + l.t; last.y = l.y; } /* 한글이 줄바꿈으로 잘린 건 붙임 */ else rows.push({ ...l }); });
+  const fi = rows.findIndex(r => /\d[\d,.]*\s*원/.test(r.t));
+  if (fi < 0) return false;
+  const v = +(rows[fi].t.match(/(\d[\d,.]*)\s*원/)[1].replace(/[,.]/g, ''));
+  if (v >= 1000 && v <= 3000000) pre.fare = v;
+  if (fi >= 1) pre.to = cleanAddr(rows[fi - 1].t, pre);
+  if (fi >= 2) pre.from = cleanAddr(rows[fi - 2].t, pre);
+  const od = rows.map(r => r.t.match(/[:;]\s*([A-Z0-9]{6,})/)).find(Boolean);
+  if (od) pre.order = od[1];
+  if (/아이드라이버/.test(DB.settings.apps.map(a => a.name).join()) && !pre.app) pre.app = '아이드라이버';
+  return true;
+}
 let tessLoading = null, ocrWorker = null;
 function loadTess() {
   if (window.Tesseract) return Promise.resolve();
@@ -465,16 +500,21 @@ async function readImage(blob, when, left = 0) {
     await loadTess();
     // 앱 화면은 글자가 띄엄띄엄 있어서 '흩어진 글자' 모드(11)가 가장 잘 읽음, 못 읽으면 자동(3)으로 한 번 더
     ocrWorker = ocrWorker || await Tesseract.createWorker('kor+eng');
-    let pre;
+    let pre, full = '';
     for (const psm of ['11', '3']) {
       await ocrWorker.setParameters({ tessedit_pageseg_mode: psm });
       const { data } = await ocrWorker.recognize(blob);
-      pre = parseText(data.text, when);
-      if (pre.fare) break;
+      full = data.text; pre = parseText(full, when);
+      if (pre.fare || CARD_RE.test(full)) break;
     }
+    // 콜카드(표) 화면이면 칸별로 다시 정확히 읽기
+    if (CARD_RE.test(full)) { try { await readCard(blob, pre); } catch (_) { } }
+    if (pre.car || pre.order) pre.memo = [pre.car, pre.order && '오더 ' + pre.order].filter(Boolean).join(' · ');
+    const dup = pre.order && DB.trips.find(t => t.order === pre.order);
     openTrip(null, pre);
     box.classList.remove('hide');
-    box.innerHTML = pre.fare ? `✅ 캡처에서 <b>${won(pre.fare)}원</b>${pre.app ? ` · ${pre.app}` : ''}을(를) 읽었어요. 맞는지 확인하고 <b>저장</b>을 누르세요.${more}` : '⚠️ 금액을 못 읽었어요. 직접 넣어 주세요.' + more;
+    box.innerHTML = (pre.fare ? `✅ 캡처에서 <b>${won(pre.fare)}원</b>${pre.app ? ` · ${pre.app}` : ''}을(를) 읽었어요. 맞는지 확인하고 <b>저장</b>을 누르세요.` : '⚠️ 금액을 못 읽었어요. 직접 넣어 주세요.')
+      + (dup ? `<br><b style="color:var(--red)">⚠️ 이 오더(${pre.order})는 ${workDay(dup.t).slice(5).replace('-', '/')}에 이미 저장했어요. 같은 운행이면 ✕로 닫으세요.</b>` : '') + more;
   } catch (err) { box.innerHTML = '⚠️ 글자를 못 읽었어요: ' + err.message + ' — 직접 넣어 주세요.'; }
 }
 $('#fabCap').onclick = () => $('#capFile').click();
