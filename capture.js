@@ -92,15 +92,13 @@ const Capture = (() => {
   const SI = '서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주';
   const CAR = /\d\s*\.?\d*\s*(톤|t\b|T\b)|톤|트럭|덤프|카고|버스|스타리아|포터|봉고|렉카|믹서|탑차|지게차/;
   const DROP = /^(톨포|톨비포함|톨비|유료포함|홈서비스|왕복|경유|공차|오토|스틱|수동|모레까지|내일.*|오늘.*|키\s.*|\+*|ⓓ?탁|.?탁|이체|카|\d+시.{0,5}|\d+일)$/;
+  // 탁송 콜에는 탁) 확) 축) 탁송) 확대) 축소) 문구가 붙고, 대리운전 콜에는 없음
+  const isTak = t => /탁\s*송|확\s*대|축\s*소|(^|[\s)/(*ⓓ])(탁|확|축)\s*\)/.test(t || '');
   // 출발지·도착지 칸 정리 → 주소만, 꼬리표(탁송·차종)는 따로
   function addr(raw, pre, isFrom) {
     let s = raw.replace(/금액\s*[:;].*$/s, '').replace(/\s+/g, ' ').trim();
     const full = s.match(/상\s*세\s*[:;]\s*(.+)$/); // 로지: "상세:" 뒤가 정식 주소
     if (full) s = s.slice(0, full.index);
-    if (isFrom) {
-      if (/탁\s*송\s*\)|확대|(^|\))\s*(탁|확|축)\)/.test(raw)) pre.kind = '탁송';
-      else if (/(^|\))대(리)?\)/.test(raw)) pre.kind = '대리';
-    }
     s = s.replace(/^\s*\[[^\]]*\]\s*/, '').replace(/[※★◆●♥]/g, '');
     // "경기 평택시 월곡동)평택시 이화로 298" → 앞은 동네, 뒤가 주소
     let m = s.match(new RegExp(`^((?:${SI})\\s?[^)/]{2,20})\\)(.+)$`));
@@ -182,7 +180,7 @@ const Capture = (() => {
     const clean = ls => join(ls.filter(l => l.c >= 50 && /[가-힣]{2}|\d{2}/.test(l.t)).map(l => ({ t: junk(l.t) })));
     const j1 = clean(L1), ko2 = t => /[가-힣]{2}/.test(t || '') ? t : '';
     if (pre.app === '콜마너') {
-      pre.kind = /탁송/.test(j1 + join(await read(B.memo)) + join(await read(B.branch))) ? '탁송' : '대리';
+      pre.kind = isTak([j1, clean(L2), join(await read(B.memo))].join('\n')) || /탁송/.test(join(await read(B.branch))) ? '탁송' : '대리';
       pre.from = addrCM(L1); pre.to = addrCM(L2);
       const cut = B.cut ? await read(B.cut) : [];
       const total = cut.find(l => /^합|계/.test(l.t)); let fee = total ? won(total.t) || +(total.t.match(/:\s*(\d{3,})/) || [])[1] || 0 : 0;
@@ -196,7 +194,11 @@ const Capture = (() => {
       const od = join(await read(B.order)).match(/\d{8,}/); if (od) pre.order = od[0];
     } else {
       if (!pre.fare) { const m = j1.match(/금액\s*[:;]\s*([\d,]+)/); if (m) pre.fare = won(m[1]); }
-      pre.kind = '탁송'; // 두 프로그램 콜카드는 기본이 탁송, 꼬리표가 '대)'면 대리
+      const memoT = join(await read(B.memo)), tak = isTak([join(L1), join(L2), memoT].join('\n'));
+      // 문구가 없으면 대리. 출발지 글자를 거의 못 읽었으면 문구를 놓쳤을 수 있어 탁송으로 두고 확인을 부탁
+      const readable = (j1.match(/[가-힣]/g) || []).length >= 4;
+      pre.kind = tak || !readable ? '탁송' : '대리';
+      if (!tak) pre.note = readable ? '탁)·확)·축) 문구가 안 보여서 <b>대리운전</b>으로 했어요. 탁송이면 [탁송]을 눌러 주세요.' : '출발지 글자를 못 읽어서 우선 <b>탁송</b>으로 했어요. 대리운전이면 [대리운전]을 눌러 주세요.';
       pre.from = addr(j1, pre, true); pre.to = addr(clean(L2), pre, false);
       pre.from = ko2(pre.from.replace(/\s*톨포$/, '')); pre.to = ko2(pre.to.replace(/\s*톨포$/, '')); if (pre.car) pre.car = pre.car.replace(/(\d)\+/, '$1t ');
       const dep = B.dep ? won(join(await read(B.dep))) : 0; if (dep > pre.fare * 0.03 && dep < pre.fare * 0.5) pre.fee = dep;
@@ -311,5 +313,5 @@ const Capture = (() => {
     pre._dbg = { white: white && white.map(c => [c.x, c.y, c.w, c.h].join()).join(' '), black: black && black.length, H, orange: +orange.toFixed(3), lime: +lime.toFixed(3) };
     return pre;
   }
-  return { read };
+  return { read, isTak };
 })();

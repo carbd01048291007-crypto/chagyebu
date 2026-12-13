@@ -195,6 +195,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 <div class="sheet" id="tripSheet"><div class="box">
   <h2><span id="tripTitle">운행 기록</span><button data-close>✕</button></h2>
   <div id="ocrBox" class="note hide"></div>
+  <button class="btn gray hide" id="tPhoto" style="margin:8px 0 0;color:var(--blue);background:var(--blue2)">🚗 이 콜 차량 사진 찾기</button>
   <label>종류</label><div class="seg" id="tKind"><button data-k="대리" class="on">대리운전</button><button data-k="탁송">탁송</button></div>
   <label>앱</label><div class="chips" id="tApps"></div>
   <label>운행료 (원)</label><input id="tFare" type="number" inputmode="numeric" placeholder="예) 25000">
@@ -220,6 +221,15 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
   <label>메모</label><input id="eMemo">
   <button class="btn" id="eSave">저장</button>
   <button class="btn red hide" id="eDel">이 기록 지우기</button>
+</div></div>
+
+<!-- 탁송 차량 사진 찾기 -->
+<div class="sheet" id="photoSheet"><div class="box">
+  <h2><span>차량 사진 찾기</span><button data-close>✕</button></h2>
+  <div id="phInfo" style="font-size:14px;line-height:1.5"></div>
+  <div class="phNav" id="phNav"><button id="phPrev" aria-label="전날">◀</button><b id="phDay"></b><button id="phNext" aria-label="다음날">▶</button></div>
+  <div id="phBody"></div>
+  <input type="file" id="phFile" accept="image/*" multiple class="hide">
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -407,9 +417,11 @@ function openTrip(t, pre) {
   $('#tFare').value = T.fare; $('#tFee').value = T.fee; $('#tMove').value = T.move || ''; $('#tMoveType').value = T.moveType || '대중교통';
   $('#tTime').value = T.t; $('#tFrom').value = T.from || ''; $('#tTo').value = T.to || ''; $('#tMemo').value = T.memo || '';
   if (!pre || !pre._ocr) $('#ocrBox').classList.add('hide');
-  tripCalc(); openSheet('#tripSheet');
+  photoBtn(); tripCalc(); openSheet('#tripSheet');
 }
-$('#tKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.kind = b.dataset.k; $$('#tKind button').forEach(x => x.classList.toggle('on', x === b)); };
+$('#tKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.kind = b.dataset.k; $$('#tKind button').forEach(x => x.classList.toggle('on', x === b)); photoBtn(); };
+// 차량 사진은 탁송만 (대리운전은 사진을 안 찍음), 저장한 기록에서만
+function photoBtn() { $('#tPhoto').classList.toggle('hide', !(T.id && T.kind === '탁송')); }
 function tripCalc() {
   const fare = +$('#tFare').value || 0;
   if (!feeTouched) $('#tFee').value = fare ? Math.round(fare * appRate(T.app) / 100 / 10) * 10 : '';
@@ -455,7 +467,7 @@ function parseText(txt, when) {
   const clean = txt.replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, '0').replace(/(?<=\d)[ .](?=\d{3}\b)/g, ',');
   const pre = { _ocr: true };
   for (const [name, re] of APP_WORDS) if (re.test(clean) && DB.settings.apps.some(a => a.name === name)) { pre.app = name; break; }
-  if (/탁송/.test(clean)) pre.kind = '탁송'; else if (/대리/.test(clean)) pre.kind = '대리';
+  if (Capture.isTak(clean)) pre.kind = '탁송'; else if (/대리/.test(clean)) pre.kind = '대리';
   const nums = []; const lines = clean.split(/\n/);
   lines.forEach((ln, li) => {
     const re = /(\d{1,3}(?:,\d{3})+|\d{4,7})\s*원?/g; let mm;
@@ -688,6 +700,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.ser
 const SHARED_OPEN = location.search.includes('shared=1');
 render(); checkShared();
 </script>
+<script src="photos.js"></script>
 <script src="tutorial.js"></script>
 </body>
 </html>
