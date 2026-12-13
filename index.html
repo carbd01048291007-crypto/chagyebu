@@ -97,8 +97,14 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 </style>
 </head>
 <body>
-<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div><button id="installBtn" class="btn small hide" style="background:#fff;color:var(--blue)">홈 화면에 설치</button></header>
+<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div></header>
 <main>
+<div class="card hide" id="installCard" style="position:relative;border:2px solid var(--blue)">
+  <button id="installX" aria-label="닫기" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--sub)">✕</button>
+  <h3 style="padding-right:40px">📲 폰에 차계부 앱 설치</h3>
+  <button class="btn" id="installBtn" style="width:100%;font-size:18px;padding:16px">설치하기</button>
+  <div class="note" id="installNote" style="margin-top:8px"></div>
+</div>
   <!-- 1. 한눈에 -->
   <section id="tab-home">
     <div class="seg" id="modeSeg"><button data-m="day" class="on">하루</button><button data-m="month">월별</button><button data-m="year">연도별</button></div>
@@ -634,9 +640,39 @@ $('#resFile').onchange = async e => {
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
 
 // ---------- 설치 ----------
-let deferred;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installBtn').classList.remove('hide'); });
-$('#installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').classList.add('hide'); };
+let deferred = null, instWait = false;
+const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA), isAnd = /Android/.test(UA);
+const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(UA); // 카톡 등 앱 안 창에서는 설치가 안 됨
+const notChrome = isAnd && (inApp || /SamsungBrowser|Whale|EdgA|Firefox|OPR/.test(UA));
+const instNote = t => $('#installNote').innerHTML = t;
+const showInst = on => $('#installCard').classList.toggle('hide', !on);
+async function doInstall() {
+  const p = deferred; deferred = null; instWait = false; p.prompt();
+  const { outcome } = await p.userChoice;
+  if (outcome === 'accepted') instNote('✅ 설치하고 있어요. 잠시 뒤 홈 화면에 <b>차계부</b>가 생겨요.'); else instNote('설치를 취소했어요. 다시 하려면 화면을 새로 열어 주세요.');
+}
+if (!isApp) {
+  if (isIOS || isAnd) showInst(sessionStorage.getItem('noInst') !== '1' || location.search.includes('install=1'));
+  if (notChrome) instNote('누르면 <b>크롬</b>이 열려요. 거기서 <b>설치하기</b>를 한 번 더 눌러 주세요.');
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (sessionStorage.getItem('noInst') !== '1') showInst(true); instNote('버튼을 누르고 <b>[설치]</b>를 누르면 끝이에요.'); });
+addEventListener('appinstalled', () => { toast('설치했어요. 홈 화면에서 차계부를 여세요'); showInst(false); });
+$('#installX').onclick = () => { sessionStorage.setItem('noInst', '1'); showInst(false); };
+$('#installBtn').onclick = () => {
+  const url = location.origin + location.pathname + '?install=1';
+  if (deferred) return doInstall();
+  if (notChrome) { location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+  if (isIOS) {
+    if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+    return instNote('아이폰은 버튼 한 번으로 설치가 안 돼요. 이렇게 해 주세요.<br>① 아래 <b>공유 버튼(□↑)</b> 누르기<br>② <b>[홈 화면에 추가]</b> 누르기');
+  }
+  if (instWait) return; instWait = true; instNote('설치 준비 중이에요…');
+  const t0 = Date.now(), iv = setInterval(() => { // 크롬이 준비될 때까지 잠깐 기다림
+    if (deferred) { clearInterval(iv); instWait = false; instNote('준비됐어요. <b>설치하기</b>를 한 번 더 눌러 주세요.'); }
+    else if (Date.now() - t0 > 5000) { clearInterval(iv); instWait = false; instNote('이미 설치했다면 홈 화면에서 <b>차계부</b>를 여세요.<br>아니면 크롬 오른쪽 위 <b>⋮ → [홈 화면에 추가]</b>를 눌러 주세요.'); }
+  }, 200);
+};
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 
 render(); checkShared();
