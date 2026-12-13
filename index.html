@@ -120,7 +120,8 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 <main>
 <div class="card hide" id="installCard" style="position:relative;border:2px solid var(--blue)">
   <button id="installX" aria-label="닫기" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--sub)">✕</button>
-  <h3 style="padding-right:40px">📲 폰에 차계부 앱 설치</h3>
+  <h3 style="padding-right:40px;font-size:17px">📲 바탕화면에 바로가기 설치하기</h3>
+  <div style="font-size:15px;line-height:1.5;word-break:keep-all">한 번만 설치하면 휴대폰 바탕화면에 <b>차계부 그림</b>이 생겨요. 다음부터는 주소를 찾지 않고 그 그림만 누르면 바로 열려요.</div>
   <button class="btn" id="installBtn" style="width:100%;font-size:18px;padding:16px">설치하기</button>
   <div class="note" id="installNote" style="margin-top:8px"></div>
 </div>
@@ -696,14 +697,14 @@ const showInst = on => $('#installCard').classList.toggle('hide', !on);
 async function doInstall() {
   const p = deferred; deferred = null; instWait = false; p.prompt();
   const { outcome } = await p.userChoice;
-  if (outcome === 'accepted') instNote('✅ 설치하고 있어요. 잠시 뒤 홈 화면에 <b>차계부</b>가 생겨요.'); else instNote('설치를 취소했어요. 다시 하려면 화면을 새로 열어 주세요.');
+  if (outcome === 'accepted') instNote('✅ 설치하고 있어요. 잠시 뒤 바탕화면에 <b>차계부</b> 그림이 생겨요.'); else instNote('설치를 취소했어요. 다시 하려면 화면을 새로 열어 주세요.');
 }
 if (!isApp) {
   if (isIOS || isAnd) showInst(sessionStorage.getItem('noInst') !== '1' || location.search.includes('install=1'));
   if (notChrome) instNote('누르면 <b>크롬</b>이 열려요. 거기서 <b>설치하기</b>를 한 번 더 눌러 주세요.');
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (sessionStorage.getItem('noInst') !== '1') showInst(true); instNote('버튼을 누르고 <b>[설치]</b>를 누르면 끝이에요.'); });
-addEventListener('appinstalled', () => { toast('설치했어요. 홈 화면에서 차계부를 여세요'); showInst(false); });
+addEventListener('appinstalled', () => { toast('설치했어요. 바탕화면에서 차계부를 누르세요'); showInst(false); });
 $('#installX').onclick = () => { sessionStorage.setItem('noInst', '1'); showInst(false); };
 $('#installBtn').onclick = () => {
   const url = location.origin + location.pathname + '?install=1';
@@ -716,7 +717,7 @@ $('#installBtn').onclick = () => {
   if (instWait) return; instWait = true; instNote('설치 준비 중이에요…');
   const t0 = Date.now(), iv = setInterval(() => { // 크롬이 준비될 때까지 잠깐 기다림
     if (deferred) { clearInterval(iv); instWait = false; instNote('준비됐어요. <b>설치하기</b>를 한 번 더 눌러 주세요.'); }
-    else if (Date.now() - t0 > 5000) { clearInterval(iv); instWait = false; instNote('이미 설치했다면 홈 화면에서 <b>차계부</b>를 여세요.<br>아니면 크롬 오른쪽 위 <b>⋮ → [홈 화면에 추가]</b>를 눌러 주세요.'); }
+    else if (Date.now() - t0 > 5000) { clearInterval(iv); instWait = false; instNote('이미 설치했다면 바탕화면에서 <b>차계부</b>를 누르세요.<br>아니면 크롬 오른쪽 위 <b>⋮ → [홈 화면에 추가]</b>를 눌러 주세요.'); }
   }, 200);
 };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');

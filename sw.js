@@ -1,5 +1,5 @@
 // 차계부 서비스워커: 오프라인 사용 + 공유받은 캡처 받기
-const CACHE = 'chagyebu-v11';
+const CACHE = 'chagyebu-v12';
 const FILES = ['./', './index.html', './capture.js', './tutorial.js', './photos.js', './move.html', './manifest.webmanifest', './city_prices.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
