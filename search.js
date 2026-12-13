@@ -1,5 +1,6 @@
 /* AI 콜 찾기 — "청주에서 인천"처럼 말하듯 적으면 내 기록에서 찾아 준다.
-   폰 안에서 규칙으로 말뜻을 풀어 찾는다. 질문도 기록도 어디에도 보내지 않는다. */
+   폰 안에서 규칙으로 말뜻을 풀어 찾는다. 기록은 어디에도 보내지 않는다.
+   말로 찾을 때만 목소리를 글자로 바꾸는 일을 폰의 음성 인식(크롬은 구글, 아이폰은 애플)이 한다. */
 const Search = (() => {
   const css = document.createElement('style');
   css.textContent = `
@@ -13,6 +14,7 @@ const Search = (() => {
 #aiBar{display:flex;align-items:center;gap:9px;width:calc(100% - 6px);margin:3px 3px 16px;min-height:54px;border-radius:16px;padding:0 7px 0 14px;text-align:left}#aiBar>.in{background:#fff}
 #aiBar .nm{font-size:16px;font-weight:800;color:var(--blue);white-space:nowrap}#aiBar .i{color:var(--blue)}
 #aiBar .ex{flex:1;min-width:0;font-size:15px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aiBar .mc{display:grid;place-items:center;width:44px;height:44px;margin-right:-4px;border-radius:12px;background:var(--blue2)}
 #aiBar .go{background:var(--blue);color:#fff;border-radius:11px;padding:10px 13px;font-size:15px;font-weight:700;white-space:nowrap}
 #aiSheet .box{display:flex;flex-direction:column;height:92%;max-height:none;padding-bottom:0;overflow:hidden}
 #aiSheet h2 .i.ai{width:24px;height:24px;color:var(--blue);vertical-align:-4px;margin-right:6px}
@@ -24,10 +26,13 @@ const Search = (() => {
 .aiMsg .it .tm{white-space:nowrap}
 #aiLog .chips{margin-top:10px}#aiLog .chips button{color:var(--blue);text-align:left}
 #aiForm{display:flex;gap:11px;align-items:center;margin:0 -18px;padding:11px 21px calc(13px + env(safe-area-inset-bottom)) 18px;background:var(--bg);border-top:1px solid var(--line)}
-#aiQ{flex:1;min-width:0;border-radius:16px}
+#aiIn{position:relative;flex:1;min-width:0}#aiQ{border-radius:16px;padding-right:54px}
+#aiMic{position:absolute;right:4px;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:13px;background:var(--blue2);color:var(--blue);display:grid;place-items:center}
+#aiForm.hear #aiMic{background:var(--red);color:#fff;animation:aiHear 1.1s ease-in-out infinite}#aiForm.hear #aiQ{outline:2px solid var(--red);outline-offset:-1px;border-color:transparent}#aiForm.hear #aiQ::placeholder{color:var(--red)}
+@keyframes aiHear{50%{box-shadow:0 0 0 7px rgba(212,44,58,.2)}}
 #aiGo{flex:none;width:76px;height:50px;border-radius:15px;color:#fff;font-size:17px;font-weight:800}#aiGo>.in{background:var(--blue)}
 @media (max-width:350px){#aiBar{padding-left:11px;gap:7px}#aiBar .nm{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.glow>.ring::before,.glow>.halo::before,.glow>.halo{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.glow>.ring::before,.glow>.halo::before,.glow>.halo,#aiForm.hear #aiMic{animation:none}}`;
   document.head.appendChild(css);
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,9 +62,12 @@ const Search = (() => {
   const day = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return ymd(x); };
 
   const hasWord = (t, w) => { const all = flat([t.from, t.to, t.memo, t.order, t.app].join(' ')).toLowerCase(), z = w.replace(/(이|가|은|는|을|를|에|의|만|도)$/, ''); return all.includes(w.toLowerCase()) || z.length >= 2 && all.includes(z.toLowerCase()); };
+  // "십오만 원"처럼 한글로 적힌 숫자 (음성 인식이 가끔 이렇게 적음)
+  const num = k => { let n = 0, d = 0; for (const c of k) { const u = { 십: 10, 백: 100 }[c]; if (u) { n += (d || 1) * u; d = 0; } else d = '일이삼사오육칠팔구'.indexOf(c) + 1; } return n + d; };
   // 말을 풀어서 찾을 조건으로 바꿈
   function parse(text, trips, today, apps) {
     const q = { from: null, to: null, any: [], words: [], label: [] };
+    text = (' ' + text).replace(/(\s)([일이삼사오육칠팔구십백]+)(?=\s*만(?:\s|원|$)|\s*만\s*[일이삼사오육칠팔구\d]\s*천|\s*천\s*원)/g, (m, a, k) => a + num(k)).replace(/(만\s*)([일이삼사오육칠팔구])(?=\s*천)/g, (m, a, k) => a + num(k)).replace(/(\s)(십이|십일|시|십|일|이|삼|사|오|유|육|칠|팔|구)월(?=\s|달|에)/g, (m, a, k) => a + num({ 시: '십', 유: '육' }[k] || k) + '월').replace(/(월\s*)([일이삼사오육칠팔구십]+)일(?=\s|에|$)/g, (m, a, k) => a + num(k) + '일');
     let s = ' ' + text.replace(/[?!.~"'“”‘’]+(?=\s|$)/g, ' ').replace(/,(?=\d{3})/g, '').replace(/[,]/g, ' ') + ' ';
     const cut = (re, f) => { s = s.replace(re, (...a) => { const r = f(...a); return r === false ? a[0] : ' '; }); };
     const range = (a, b, l) => { if (q.d0) return false; q.d0 = a; q.d1 = b; q.label.push(l); };
@@ -190,17 +198,47 @@ const Search = (() => {
     const top = [...m].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
     return [...(top.length ? top : ['청주에서 인천']), '지난달 탁송', '10만원 이상', '제일 비싼 콜'].slice(0, 5);
   }
-  function open() {
-    if (!log().children.length) log().innerHTML = `<div class="hello"><div class="aiMsg"><b>어떤 콜을 찾을까요?</b><div class="s">말하듯이 적으면 내 기록에서 찾아 드려요. 날짜, 금액, 대리와 탁송, 메모로도 찾을 수 있어요.</div></div>${chips(examples())}<div class="note" style="margin-top:14px">이 폰 안에 있는 기록에서만 찾아요. 밖으로 보내지 않아요.</div></div>`;
+  function open(noKey) {
+    if (!log().children.length) log().innerHTML = `<div class="hello"><div class="aiMsg"><b>어떤 콜을 찾을까요?</b><div class="s">말하듯이 적거나, 마이크를 누르고 말하면 내 기록에서 찾아 드려요. 날짜, 금액, 대리와 탁송, 메모로도 찾을 수 있어요.</div></div>${chips(examples())}<div class="note" style="margin-top:14px">이 폰 안에 있는 기록에서만 찾고, 기록은 밖으로 보내지 않아요. 말로 찾을 때는 목소리를 글자로 바꾸려고 폰의 음성 인식(구글이나 애플)을 써요.</div></div>`;
     else if (lastEl) lastEl.innerHTML = answer(lastQ);
-    openSheet('#aiSheet'); fit(); $('#aiQ').focus();
+    openSheet('#aiSheet'); fit(); if (!noKey) $('#aiQ').focus();
   }
   // 자판이 올라와도 입력칸이 가려지지 않게
   const vv = window.visualViewport, fit = () => { const s = $('#aiSheet').style; if (!vv || !$('#aiSheet').classList.contains('show')) return; s.top = vv.offsetTop + 'px'; s.height = vv.height + 'px'; s.bottom = 'auto'; };
   if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 
-  $('#aiBar').onclick = open;
-  $('#aiForm').onsubmit = e => { e.preventDefault(); const v = $('#aiQ').value; if (v.trim()) $('#aiQ').blur(); ask(v); };
+  // ---------- 말로 찾기 ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, HINT = $('#aiQ').placeholder; let rec = null;
+  const say = (a, b) => { const el = document.createElement('div'); el.className = 'aiMsg'; el.style.marginTop = '12px'; el.innerHTML = `<b>${a}</b><div class="s">${b}</div>`; log().append(el); el.scrollIntoView({ block: 'nearest' }); };
+  const KEYMIC = '아래 자판에 있는 <b>마이크 그림</b>을 누르고 말해도 돼요. 말이 글자로 적히면 [검색]을 눌러 주세요.';
+  function hear(on) { $('#aiForm').classList.toggle('hear', on); $('#aiQ').placeholder = on ? '듣고 있어요…' : HINT; $('#aiMic').setAttribute('aria-label', on ? '그만 듣기' : '말로 찾기'); $('#aiMic').setAttribute('aria-pressed', on); }
+  function mic() {
+    if (rec) return rec.stop(); // 다시 누르면 그만 듣고 지금까지 들은 말로 찾음
+    if (!SR) { say('이 화면에서는 마이크 버튼을 쓸 수 없어요', KEYMIC); return $('#aiQ').focus(); }
+    const r = rec = new SR(); let heard = '', err = '';
+    r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => { if (r !== rec) return; heard = e.results[e.results.length - 1][0].transcript.trim(); $('#aiQ').value = heard; };
+    r.onerror = e => { err = e.error; };
+    r.onend = () => {
+      if (r !== rec) return; rec = null; hear(false);
+      if (heard) return ask(heard);
+      if (err === 'not-allowed' || err === 'service-not-allowed') say('마이크를 쓸 수 없게 되어 있어요', (isApp ? '폰 설정의 애플리케이션에서 <b>크롬</b>(아이폰은 사파리)을 찾아 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ' : '주소 옆 그림을 눌러 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ') + KEYMIC);
+      else if (err === 'network') say('인터넷이 안 되어 말을 알아듣지 못했어요', '글자로 적으면 인터넷 없이도 찾을 수 있어요.');
+      else if (err === 'audio-capture' || err === 'language-not-supported') say('마이크가 되지 않아요', KEYMIC);
+      else if (err !== 'aborted') say('말소리를 듣지 못했어요', '마이크를 누르고 빨간색으로 바뀌면 말해 주세요.');
+    };
+    $('#aiQ').blur(); $('#aiQ').value = ''; hear(true);
+    try { r.start(); } catch (e) { rec = null; hear(false); say('마이크가 되지 않아요', KEYMIC); }
+  }
+  const quiet = () => { if (!rec) return; const r = rec; rec = null; hear(false); $('#aiQ').value = ''; try { r.abort(); } catch (e) { } };
+  $('#aiMic').onclick = mic;
+  // 창을 닫거나 앱을 벗어나면 바로 그만 들음
+  new MutationObserver(() => { if (!$('#aiSheet').classList.contains('show')) quiet(); }).observe($('#aiSheet'), { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
+
+  // 첫 화면에서 마이크 그림을 누르면 열자마자 듣기 시작
+  $('#aiBar').onclick = e => { const m = e.target.closest('.mc'); open(m); if (m) mic(); };
+  $('#aiForm').onsubmit = e => { e.preventDefault(); if (rec) return rec.stop(); const v = $('#aiQ').value; if (v.trim()) $('#aiQ').blur(); ask(v); };
   const tap = e => {
     const c = e.target.closest('[data-q]'); if (c) return ask(c.dataset.q);
     if (e.target.closest('[data-more]')) { const el = e.target.closest('.aiMsg'); if (el !== lastEl) return toast('다시 검색하면 더 볼 수 있어요'); shown += 20; el.innerHTML = answer(lastQ); return; }

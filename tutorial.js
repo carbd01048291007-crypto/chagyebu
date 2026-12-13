@@ -40,7 +40,7 @@ const Tutorial = (() => {
     { at: '#fabExp', tap: 1, h: '⑥ 경비 넣기', p: '식비, 주유, 택시비처럼 쓴 돈은 여기에 넣어요.', a: '여기를 눌러 보세요', go: () => openExp() },
     { at: '#eCats', pre: () => { if (!$('#expSheet').classList.contains('show')) openExp(); }, h: '항목을 고르고 금액을 넣어요', p: '항목을 고르고, 금액을 넣고, 맨 아래 <b>저장</b>을 누르면 끝이에요.' },
     { at: '#modeSeg [data-m="month"]', tap: 1, pre: () => { closeSheets(); showTab('home'); setMode('day'); }, h: '⑦ 한 달 정산', p: '하루, 월별, 연도별로 바꿔서 볼 수 있어요.', a: '월별을 눌러 보세요', go: () => setMode('month') },
-    { at: '#aiBar', pre: () => { closeSheets(); showTab('home'); setMode('day'); }, h: 'AI 콜 찾기', p: '전에 했던 콜을 찾을 때 눌러요. <b>청주에서 인천</b>처럼 말하듯이 적으면 그 콜을 찾아 줘요.' },
+    { at: '#aiBar', pre: () => { closeSheets(); showTab('home'); setMode('day'); }, h: 'AI 콜 찾기', p: '전에 했던 콜을 찾을 때 눌러요. <b>청주에서 인천</b>처럼 적거나, <b>마이크</b>를 누르고 말하면 그 콜을 찾아 줘요.' },
     { at: 'nav [data-t="ana"]', tap: 1, h: '⑧ 내 분석', p: '기록이 쌓이면 나한테 <b>많이 남는 시간, 요일, 동네</b>를 알려 줘요.', a: '여기를 눌러 보세요', go: () => showTab('ana') },
     { at: 'nav [data-t="calc"]', tap: 1, h: '⑨ 요금 계산기', p: '콜을 잡기 전에 거리로 <b>적당한 요금</b>을 알아볼 수 있어요.', a: '여기를 눌러 보세요', go: () => showTab('calc') },
     { at: '#cFrom', pre: () => showTab('calc'), h: '출발지와 도착지를 넣어요', p: '거리를 자동으로 찾아서 표준요금과 내 손에 남는 돈을 보여 줘요.' },
