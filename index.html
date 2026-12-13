@@ -77,7 +77,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 .btn.red{background:#fdecee;color:var(--red)}
 .btn.small{display:inline-block;width:auto;padding:9px 14px;font-size:14px;margin:0}
 .fab{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:4;padding:8px 12px;background:linear-gradient(rgba(243,245,249,0),var(--bg) 35%);max-width:640px;margin:0 auto}
-.fab button{flex:1;border:0;border-radius:12px;padding:13px 6px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.fab button{white-space:nowrap;flex:1;border:0;border-radius:12px;padding:13px 6px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .fab .p{flex:1.4}
 .fab .p{background:var(--blue);color:#fff}
 .fab .e{background:#fff;color:var(--red)}
@@ -103,7 +103,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 </style>
 </head>
 <body>
-<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div></header>
+<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div><button id="tutBtn" class="btn small" style="background:rgba(255,255,255,.18);min-height:44px">👆 사용법</button></header>
 <main>
 <div class="card hide" id="installCard" style="position:relative;border:2px solid var(--blue)">
   <button id="installX" aria-label="닫기" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--sub)">✕</button>
@@ -180,11 +180,12 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
       <button class="btn gray" id="bakBtn">백업 파일 저장</button>
       <button class="btn gray" id="resBtn">백업 파일 불러오기</button><input type="file" id="resFile" accept=".json,application/json" class="hide">
       <button class="btn red" id="wipeBtn">기록 전부 지우기</button></div>
+    <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2">👆 사용법 다시 보기</button></div>
     <div class="note" style="text-align:center;padding:10px">차배달탁송 · 기사 차계부 v1</div>
   </section>
 </main>
 
-<div class="fab" id="fab"><button class="c" id="fabCap">📷 완료 캡처</button><button class="e" id="fabExp">− 경비</button><button class="p" id="fabTrip">+ 운행</button></div>
+<div class="fab" id="fab"><button class="c" id="fabCap">📷 콜카드 캡처</button><button class="e" id="fabExp">− 경비</button><button class="p" id="fabTrip">+ 운행</button></div>
 <!-- multiple: 안드로이드 크롬에서 카메라/파일 대신 사진(갤러리) 고르기 화면이 바로 열림 -->
 <input type="file" id="capFile" accept="image/*" multiple class="hide">
 
@@ -264,7 +265,7 @@ DB.settings.addedApps = DB.settings.addedApps || [];
   const i = DB.settings.apps.findIndex(a => a.name === '기타');
   DB.settings.apps.splice(i < 0 ? DB.settings.apps.length : i, 0, { name: n, rate: 20 });
 });
-const save = () => localStorage.setItem(KEY, JSON.stringify(DB));
+const save = () => window.TUT_ON || localStorage.setItem(KEY, JSON.stringify(DB));
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
@@ -684,7 +685,9 @@ $('#installBtn').onclick = () => {
 };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 
+const SHARED_OPEN = location.search.includes('shared=1');
 render(); checkShared();
 </script>
+<script src="tutorial.js"></script>
 </body>
 </html>
