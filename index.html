@@ -109,6 +109,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 .ninja{position:relative;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1px solid var(--line)}
 .ninja .nj{font-size:30px}.ninja .tx{flex:1;min-width:0}.ninja b{display:block;font-size:17px}.ninja small{font-size:13px;color:var(--sub);word-break:keep-all}
 .ninja .go{background:#1d2433;color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.hsns{display:flex;gap:6px;margin-left:auto;margin-right:6px}.hsns a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;height:46px;border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;font-size:11px;font-weight:700}.hsns svg{width:26px;height:22px}#tutBtn{white-space:nowrap;padding:9px 10px}
 .sn{position:relative}.sn>b{display:block;font-size:17px}.sn>span{font-size:14px;color:var(--sub)}.sn>i{position:absolute;top:6px;right:10px;font-size:11px;font-style:normal;color:var(--sub)}
 .sns{display:flex;gap:8px;margin-top:10px}.sns a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
 .ninja i{position:absolute;top:4px;right:8px;font-size:11px;font-style:normal;color:var(--sub)}
@@ -116,7 +117,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 </style>
 </head>
 <body>
-<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div><button id="tutBtn" class="btn small" style="background:rgba(255,255,255,.18);min-height:44px">👆 사용법</button></header>
+<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div><div class="hsns"><a href="https://www.youtube.com/@%ED%83%81%EC%86%A1" target="_blank" rel="noopener"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><rect width="48" height="34" rx="9" fill="#f00"/><path d="M19 9.5v15l13-7.5z" fill="#fff"/></svg>유튜브</a><a href="https://www.instagram.com/cha.baedal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#d62976"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/></svg>인스타</a></div><button id="tutBtn" class="btn small" style="background:rgba(255,255,255,.18);min-height:44px">👆 사용법</button></header>
 <main>
 <div class="card hide" id="installCard" style="position:relative;border:2px solid var(--blue)">
   <button id="installX" aria-label="닫기" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--sub)">✕</button>
