@@ -218,7 +218,7 @@ const Capture = (() => {
         }
       }
       const dm = pre.app === '아이드라이버' && pre.order && pre.order.match(/(\d\d)(\d\d)(\d\d)$/); // 오더번호 끝 6자리 = 날짜
-      if (dm && +dm[2] >= 1 && +dm[2] <= 12 && +dm[3] >= 1 && +dm[3] <= 31) { const tt = join(await read(B.time)).match(/(\d{1,2})\s*시\s*(\d{1,2})/); pre.when = new Date(2000 + +dm[1], dm[2] - 1, +dm[3], tt ? +tt[1] : 12, tt ? +tt[2] : 0); pre.whenDay = true; }
+      if (dm && +dm[2] >= 1 && +dm[2] <= 12 && +dm[3] >= 1 && +dm[3] <= 31) { const tt = join(await read(B.time)).match(/(\d{1,2})\s*시\s*(\d{1,2})/); pre.when = new Date(2000 + +dm[1], dm[2] - 1, +dm[3], tt ? +tt[1] : 12, tt ? +tt[2] : 0); pre.whenDay = true; pre.noTime = !tt; }
     }
     pre._raw = cells.filter(c => c.lines).map(c => (c.k || '?') + '=' + c.lines.map(l => l.t).join('⏎'));
     pre._labels = lt;
