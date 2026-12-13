@@ -99,6 +99,15 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
 .mini i{display:block;height:100%;background:var(--green)}
 .mini i.n{background:var(--red)}
 .ocr{border:2px dashed #b9c6dc;border-radius:12px;padding:14px;text-align:center;color:var(--blue);font-weight:700;background:#fff;margin-top:6px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kinds>div{background:var(--bg);border-radius:12px;padding:12px;min-width:0}
+.kinds .n{font-size:15px;font-weight:700;display:flex;justify-content:space-between}.kinds .n b{color:var(--blue)}
+.kinds .w{font-size:21px;font-weight:800;margin:6px 0 4px;letter-spacing:-.5px}
+.kinds .d{font-size:13px;color:var(--sub);line-height:1.6}.kinds em{font-style:normal}.kinds .d span{display:flex;justify-content:space-between}
+.ninja{position:relative;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1px solid var(--line)}
+.ninja .nj{font-size:30px}.ninja .tx{flex:1;min-width:0}.ninja b{display:block;font-size:17px}.ninja small{font-size:13px;color:var(--sub);word-break:keep-all}
+.ninja .go{background:#1d2433;color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.ninja i{position:absolute;top:4px;right:8px;font-size:11px;font-style:normal;color:var(--sub)}
 .hide{display:none!important}
 </style>
 </head>
@@ -122,6 +131,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
       <div class="bar" id="hBar"></div>
       <div class="legend"><span><i style="background:#ffd60a"></i>수수료</span><span><i style="background:#ff8fa0"></i>경비</span><span><i style="background:#7ee2b8"></i>순수익</span></div>
     </div>
+    <div class="card" id="kindBox"><h3>대리 · 탁송 따로 보기</h3><div class="kinds" id="kindTbl"></div><div class="note" style="margin-top:8px">번 돈 = 운행료 − 수수료 − 복귀 교통비예요. 식비·주유·보험료 같은 경비는 둘로 나눌 수 없어서 위의 순수익에서만 빼요.</div></div>
     <div class="grid" style="margin-bottom:12px">
       <div class="kpi"><div class="l">운행료</div><div class="v" id="kFare">0</div><div class="s" id="kCnt">0건</div></div>
       <div class="kpi"><div class="l">앱 수수료</div><div class="v neg" id="kFee">0</div><div class="s" id="kFeeP">운행료의 0%</div></div>
@@ -129,6 +139,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
       <div class="kpi"><div class="l">1건 평균 순수익</div><div class="v" id="kAvg">0</div><div class="s" id="kHour">&nbsp;</div></div>
     </div>
     <div class="card"><h3>앱별 정산</h3><div id="appTbl"></div></div>
+    <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="nj">📲</span><span class="tx"><b>닌자지지기</b><small>AI 콜 잡기 프로그램 · 가입 후 5일 무료</small></span><span class="go">설치하기</span><i>광고</i></a>
     <div class="card"><h3>경비 내역</h3><div id="expTbl"></div><div class="note" id="fixedNote"></div></div>
     <div class="card"><h3 id="listTitle">기록</h3><div id="periodList"></div></div>
   </section>
@@ -180,6 +191,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
       <button class="btn gray" id="bakBtn">백업 파일 저장</button>
       <button class="btn gray" id="resBtn">백업 파일 불러오기</button><input type="file" id="resFile" accept=".json,application/json" class="hide">
       <button class="btn red" id="wipeBtn">기록 전부 지우기</button></div>
+    <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="nj">📲</span><span class="tx"><b>닌자지지기</b><small>AI 콜 잡기 프로그램 · 가입 후 5일 무료</small></span><span class="go">설치하기</span><i>광고</i></a>
     <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2">👆 사용법 다시 보기</button></div>
     <div class="note" style="text-align:center;padding:10px">차배달탁송 · 기사 차계부 v1</div>
   </section>
@@ -334,6 +346,12 @@ function render() {
   $('#kExp').textContent = won(S.exp); $('#kExpP').textContent = `운행료의 ${pct(S.exp, S.fare).toFixed(1)}%`;
   $('#kAvg').textContent = S.trips.length ? won(S.net / S.trips.length) : '-';
   $('#kHour').textContent = S.trips.length ? `1건 평균 운행료 ${won(S.fare / S.trips.length)}` : ' ';
+
+  // 대리·탁송 따로
+  $('#kindTbl').innerHTML = [['대리', '대리운전'], ['탁송', '탁송']].map(([k, nm]) => {
+    const L = S.trips.filter(t => t.kind === k), f = L.reduce((s, t) => s + t.fare, 0), fe = L.reduce((s, t) => s + t.fee, 0), mv = L.reduce((s, t) => s + (t.move || 0), 0), w = f - fe - mv;
+    return `<div><div class="n">${nm}<b>${L.length}콜</b></div><div class="w${w < 0 ? ' neg' : ''}">${won(w)}원</div><div class="d"><span>운행료<em>${won(f)}</em></span><span>수수료<em>−${won(fe)}</em></span><span>교통비<em>−${won(mv)}</em></span><span>1콜 평균<em>${L.length ? won(w / L.length) : '-'}</em></span></div></div>`;
+  }).join('');
 
   // 앱별
   const apps = {};
