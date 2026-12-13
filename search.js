@@ -216,17 +216,18 @@ const Search = (() => {
   // 허용을 기억할지는 인터넷 앱이 정한다(웹페이지가 바꿀 수 없음). getUserMedia로 먼저 물어봐도 저장되지 않고
   // 창만 하나 늘었다(2026-12-14). 두 번 이어서 또 물으면 설정 순서와 자판 마이크를 알려 준다
   const MICK = 'chagyebu_micask', asked = () => { try { return +localStorage.getItem(MICK) || 0; } catch (e) { return 0; } }, setAsked = n => { try { localStorage.setItem(MICK, n); } catch (e) { } };
-  const SAM = /SamsungBrowser/.test(UA), OTHER = /Whale|EdgA|Firefox|OPR/.test(UA), APP = isIOS ? '사파리' : SAM ? '삼성 인터넷' : inApp ? '카톡 같은 앱 안의 창' : OTHER ? '다른 인터넷 앱' : '크롬';
+  const SAM = /SamsungBrowser/.test(UA), OTHER = /Whale|EdgA|Firefox|OPR/.test(UA), APP = isIOS ? '사파리' : SAM ? '삼성 인터넷' : inApp ? (/KAKAOTALK/i.test(UA) ? '카카오톡 안의 창' : /NAVER\(/i.test(UA) ? '네이버 앱 안의 창' : '다른 앱 안에 딸린 창') : OTHER ? '다른 인터넷 앱' : '크롬';
   const li = A => `<ol class="mg">${A.map(x => `<li>${x}</li>`).join('')}</ol>`;
   function guide() {
     const phone = n => `<b class="mh">폰 설정도 확인해 주세요</b>${li([`폰 <b>설정</b> → <b>애플리케이션</b> → <b>${n}</b>`, '<b>권한</b> → <b>마이크</b>', '<b>앱 사용 중에만 허용</b>을 골라요. (“항상 확인”이면 매번 물어봐요)'])}`;
     const open1 = n => isApp ? [`바탕화면의 차계부 말고 <b>${n}</b> 앱을 열고, 거기서 차계부 주소로 들어가요.<button type="button" class="btn gray" data-copy>차계부 주소 복사</button>`] : [];
     let s;
     if (isIOS) s = li(['아이폰 <b>설정</b> → <b>앱</b> → <b>Safari</b>', '맨 아래쪽 <b>마이크</b>를 눌러요', '<b>허용</b>을 골라요']);
-    else if (inApp) s = li(['이 창에서는 허용이 저장되지 않아요. 오른쪽 위나 아래의 <b>⋮</b>를 눌러요', '<b>다른 브라우저로 열기</b>를 눌러 크롬에서 써 주세요']);
+    else if (inApp) return `<div class="s">지금 쓰는 앱: <b>${APP}</b> (크롬이 아니에요)</div><div style="margin-top:8px">이 창은 마이크 허용을 저장하지 못해서 매번 물어봐요. 설정으로도 바꿀 수 없어요. <b>크롬</b>으로 열면 돼요. 넣어 둔 기록도 같이 옮길 수 있어요.</div><button type="button" class="btn" data-tochrome>크롬으로 열기</button>`;
     else if (SAM) s = li(['삼성 인터넷 앱을 열고 오른쪽 아래 <b>≡</b> → <b>설정</b>', '<b>사이트 및 다운로드</b> → <b>사이트 권한</b>', '<b>마이크</b>를 눌러 켜고, <b>' + location.hostname + '</b>가 있으면 <b>허용</b>으로 바꿔요']) + '<div class="s">폰마다 메뉴 이름이 조금 다를 수 있어요.</div>' + phone('삼성 인터넷');
     else if (OTHER) s = li(['인터넷 앱의 <b>설정</b> → <b>사이트 권한</b>', '<b>마이크</b>에서 차계부 주소를 <b>허용</b>으로 바꿔요']);
     else s = li([...open1('크롬'), '오른쪽 위 <b>⋮</b> → <b>사이트 제어</b> → <b>권한</b>', '<b>마이크</b>를 <b>허용</b>으로 바꿔요']) + phone('Chrome');
+    if (notChrome) s += '<button type="button" class="btn gray" data-tochrome>크롬으로 옮겨서 쓰기</button>';
     return `<div class="s">지금 쓰는 앱: <b>${APP}</b></div>${s}<div class="s">바꾼 다음 차계부를 닫았다가 다시 열어 주세요. 그래도 물어보면 자판의 <b>마이크 그림</b>을 쓰세요. 그건 묻지 않아요.</div><button type="button" class="btn" data-micback>설정했어요, 마이크 써 보기</button>`;
   }
   const showGuide = () => { log().querySelector('.keymic')?.remove(); say('마이크 허용 설정하기', guide()); const el = log().lastElementChild; el.classList.add('keymic'); el.scrollIntoView({ block: 'start' }); };
@@ -237,7 +238,7 @@ const Search = (() => {
   }
   function mic() {
     if (rec) return rec.going ? rec.stop() : quiet(); // 다시 누르면 그만 듣고 지금까지 들은 말로 찾음
-    if (SR && asked() >= 2) return keyMic();
+    if (SR && asked() >= (inApp ? 1 : 2)) return inApp && isAnd ? showGuide() : keyMic(); // 앱 안의 창은 허용이 저장되지 않음
     if (!SR) { say('이 화면에서는 마이크 버튼을 쓸 수 없어요', KEYMIC); return $('#aiQ').focus(); }
     const r = rec = new SR(); let heard = '', err = '', t0 = 0, blur = false, on = false; const onBlur = () => { blur = true; };
     r.onstart = () => {
@@ -270,6 +271,7 @@ const Search = (() => {
   $('#aiForm').onsubmit = e => { e.preventDefault(); if (rec) return rec.going ? rec.stop() : quiet(); const v = $('#aiQ').value; if (v.trim()) $('#aiQ').blur(); ask(v); };
   function micTap(e) {
     if (e.target.closest('[data-micset]')) { showGuide(); return true; }
+    if (e.target.closest('[data-tochrome]')) { $('#aiSheet').classList.remove('show'); Move.open(); return true; }
     if (e.target.closest('[data-copy]')) { navigator.clipboard.writeText(location.origin + location.pathname).then(() => toast('주소를 복사했어요. 크롬 주소칸에 붙여 넣으세요'), () => toast('복사하지 못했어요')); return true; }
     if (e.target.closest('[data-micback]')) { setAsked(0); log().querySelector('.keymic')?.remove(); if (!$('#aiSheet').classList.contains('show')) open(true); mic(); return true; }
   }
