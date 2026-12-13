@@ -24,6 +24,7 @@ const Search = (() => {
 .aiMsg>b:first-child{display:block;font-size:18px;font-weight:800;letter-spacing:-.3px}.aiMsg .s{color:var(--sub);font-size:15px}
 .aiMsg .list{margin-top:12px;border-top:1px solid var(--line)}.aiMsg .list .it:first-child{padding-top:14px}
 .aiMsg .it .tm{white-space:nowrap}
+.mg{margin:10px 0 12px;padding:0;list-style:none;counter-reset:m}.mg li{position:relative;counter-increment:m;padding:5px 0 5px 34px;font-size:16px;line-height:1.5;word-break:keep-all}.mg li::before{content:counter(m);position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:var(--blue2);color:var(--blue);font-size:14px;font-weight:800;display:grid;place-items:center}.mg b{overflow-wrap:anywhere}.mh{display:block;font-size:16px;margin-top:6px}#micCard .s{color:var(--sub);font-size:15px;line-height:1.5;word-break:keep-all;margin-top:8px}
 #aiLog .chips{margin-top:10px}#aiLog .chips button{color:var(--blue);text-align:left}
 #aiForm{display:flex;gap:11px;align-items:center;margin:0 -18px;padding:11px 21px calc(13px + env(safe-area-inset-bottom)) 18px;background:var(--bg);border-top:1px solid var(--line)}
 #aiIn{position:relative;flex:1;min-width:0}#aiQ{border-radius:16px;padding-right:54px}
@@ -199,7 +200,7 @@ const Search = (() => {
     return [...(top.length ? top : ['청주에서 인천']), '지난달 탁송', '10만원 이상', '제일 비싼 콜'].slice(0, 5);
   }
   function open(noKey) {
-    if (!log().children.length) log().innerHTML = `<div class="hello"><div class="aiMsg"><b>어떤 콜을 찾을까요?</b><div class="s">말하듯이 적거나, 마이크를 누르고 말하면 내 기록에서 찾아 드려요. 날짜, 금액, 대리와 탁송, 메모로도 찾을 수 있어요.</div></div>${chips(examples())}<div class="note" style="margin-top:14px">이 폰 안에 있는 기록에서만 찾고, 기록은 밖으로 보내지 않아요. 말로 찾을 때는 목소리를 글자로 바꾸려고 폰의 음성 인식(구글이나 애플)을 써요.</div></div>`;
+    if (!log().children.length) log().innerHTML = `<div class="hello"><div class="aiMsg"><b>어떤 콜을 찾을까요?</b><div class="s">말하듯이 적거나, 마이크를 누르고 말하면 내 기록에서 찾아 드려요. 날짜, 금액, 대리와 탁송, 메모로도 찾을 수 있어요.</div></div>${chips(examples())}<div class="note" style="margin-top:14px">이 폰 안에 있는 기록에서만 찾고, 기록은 밖으로 보내지 않아요. 말로 찾을 때는 목소리를 글자로 바꾸려고 폰의 음성 인식(구글이나 애플)을 써요.</div><button type="button" class="btn gray" data-micset>마이크를 매번 물어보나요?</button></div>`;
     else if (lastEl) lastEl.innerHTML = answer(lastQ);
     openSheet('#aiSheet'); fit(); if (!noKey) $('#aiQ').focus();
   }
@@ -212,21 +213,29 @@ const Search = (() => {
   const say = (a, b) => { const el = document.createElement('div'); el.className = 'aiMsg'; el.style.marginTop = '12px'; el.innerHTML = `<b>${a}</b><div class="s">${b}</div>`; log().append(el); el.scrollIntoView({ block: 'nearest' }); };
   const KEYMIC = '아래 자판에 있는 <b>마이크 그림</b>을 누르고 말해도 돼요. 말이 글자로 적히면 [검색]을 눌러 주세요.';
   function hear(on) { $('#aiForm').classList.toggle('hear', on); $('#aiQ').placeholder = on ? '마이크를 켜고 있어요…' : HINT; $('#aiMic').setAttribute('aria-label', on ? '그만 듣기' : '말로 찾기'); $('#aiMic').setAttribute('aria-pressed', on); }
-  // 허용을 매번 묻는 폰 대비: ① 허용을 저장해 주는 getUserMedia로 먼저 한 번 묻고 ② 그래도 음성 인식이
-  // 두 번 이어서 또 물으면(MICK가 2) 다음부터는 묻지 않는 자판 마이크로 안내한다
+  // 허용을 기억할지는 인터넷 앱이 정한다(웹페이지가 바꿀 수 없음). getUserMedia로 먼저 물어봐도 저장되지 않고
+  // 창만 하나 늘었다(2026-12-14). 두 번 이어서 또 물으면 설정 순서와 자판 마이크를 알려 준다
   const MICK = 'chagyebu_micask', asked = () => { try { return +localStorage.getItem(MICK) || 0; } catch (e) { return 0; } }, setAsked = n => { try { localStorage.setItem(MICK, n); } catch (e) { } };
-  async function allow() {
-    if (!isAnd || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
-    try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'granted') return true; } catch (e) { }
-    try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(x => x.stop()); return true; }
-    catch (e) { return e.name !== 'NotAllowedError'; }
+  const SAM = /SamsungBrowser/.test(UA), OTHER = /Whale|EdgA|Firefox|OPR/.test(UA), APP = isIOS ? '사파리' : SAM ? '삼성 인터넷' : inApp ? '카톡 같은 앱 안의 창' : OTHER ? '다른 인터넷 앱' : '크롬';
+  const li = A => `<ol class="mg">${A.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  function guide() {
+    const phone = n => `<b class="mh">폰 설정도 확인해 주세요</b>${li([`폰 <b>설정</b> → <b>애플리케이션</b> → <b>${n}</b>`, '<b>권한</b> → <b>마이크</b>', '<b>앱 사용 중에만 허용</b>을 골라요. (“항상 확인”이면 매번 물어봐요)'])}`;
+    const open1 = n => isApp ? [`바탕화면의 차계부 말고 <b>${n}</b> 앱을 열고, 거기서 차계부 주소로 들어가요.<button type="button" class="btn gray" data-copy>차계부 주소 복사</button>`] : [];
+    let s;
+    if (isIOS) s = li(['아이폰 <b>설정</b> → <b>앱</b> → <b>Safari</b>', '맨 아래쪽 <b>마이크</b>를 눌러요', '<b>허용</b>을 골라요']);
+    else if (inApp) s = li(['이 창에서는 허용이 저장되지 않아요. 오른쪽 위나 아래의 <b>⋮</b>를 눌러요', '<b>다른 브라우저로 열기</b>를 눌러 크롬에서 써 주세요']);
+    else if (SAM) s = li(['삼성 인터넷 앱을 열고 오른쪽 아래 <b>≡</b> → <b>설정</b>', '<b>사이트 및 다운로드</b> → <b>사이트 권한</b>', '<b>마이크</b>를 눌러 켜고, <b>' + location.hostname + '</b>가 있으면 <b>허용</b>으로 바꿔요']) + '<div class="s">폰마다 메뉴 이름이 조금 다를 수 있어요.</div>' + phone('삼성 인터넷');
+    else if (OTHER) s = li(['인터넷 앱의 <b>설정</b> → <b>사이트 권한</b>', '<b>마이크</b>에서 차계부 주소를 <b>허용</b>으로 바꿔요']);
+    else s = li([...open1('크롬'), '오른쪽 위 <b>⋮</b> → <b>사이트 제어</b> → <b>권한</b>', '<b>마이크</b>를 <b>허용</b>으로 바꿔요']) + phone('Chrome');
+    return `<div class="s">지금 쓰는 앱: <b>${APP}</b></div>${s}<div class="s">바꾼 다음 차계부를 닫았다가 다시 열어 주세요. 그래도 물어보면 자판의 <b>마이크 그림</b>을 쓰세요. 그건 묻지 않아요.</div><button type="button" class="btn" data-micback>설정했어요, 마이크 써 보기</button>`;
   }
-  const denied = () => say('마이크를 쓸 수 없게 되어 있어요', (isApp ? '폰 설정의 애플리케이션에서 <b>크롬</b>(아이폰은 사파리)을 찾아 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ' : '주소 옆 그림을 눌러 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ') + KEYMIC);
+  const showGuide = () => { log().querySelector('.keymic')?.remove(); say('마이크 허용 설정하기', guide()); const el = log().lastElementChild; el.classList.add('keymic'); el.scrollIntoView({ block: 'start' }); };
+  const denied = () => showGuide();
   function keyMic() {
-    if (!log().querySelector('.keymic')) { say('자판의 마이크로 말해 주세요', '이 폰은 마이크 버튼을 쓸 때마다 허용을 다시 물어봐요. 자판에 있는 <b>마이크 그림</b>은 묻지 않아요. 말한 다음 [검색]을 눌러 주세요.<div class="chips"><button type="button" data-micback>마이크 버튼 다시 써 보기</button></div>'); log().lastElementChild.classList.add('keymic'); }
+    if (!log().querySelector('.keymic')) { say('자판의 마이크로 말해 주세요', '이 폰은 마이크 버튼을 쓸 때마다 허용을 다시 물어봐요. 자판에 있는 <b>마이크 그림</b>은 묻지 않아요. 말한 다음 [검색]을 눌러 주세요.<button type="button" class="btn gray" data-micset>마이크 허용 설정하기</button>'); log().lastElementChild.classList.add('keymic'); }
     $('#aiQ').focus();
   }
-  async function mic() {
+  function mic() {
     if (rec) return rec.going ? rec.stop() : quiet(); // 다시 누르면 그만 듣고 지금까지 들은 말로 찾음
     if (SR && asked() >= 2) return keyMic();
     if (!SR) { say('이 화면에서는 마이크 버튼을 쓸 수 없어요', KEYMIC); return $('#aiQ').focus(); }
@@ -247,8 +256,6 @@ const Search = (() => {
       else if (err !== 'aborted') say('말소리를 듣지 못했어요', '마이크를 누르고 빨간색으로 바뀌면 말해 주세요.');
     };
     $('#aiQ').blur(); $('#aiQ').value = ''; hear(true);
-    const ok = await allow(); if (r !== rec) return;
-    if (!ok) { rec = null; hear(false); return denied(); }
     t0 = Date.now(); r.going = true; window.addEventListener('blur', onBlur);
     try { r.start(); } catch (e) { rec = null; hear(false); say('마이크가 되지 않아요', KEYMIC); }
   }
@@ -261,8 +268,16 @@ const Search = (() => {
   // 첫 화면에서 마이크 그림을 누르면 열자마자 듣기 시작
   $('#aiBar').onclick = e => { const m = e.target.closest('.mc'); open(m); if (m) mic(); };
   $('#aiForm').onsubmit = e => { e.preventDefault(); if (rec) return rec.going ? rec.stop() : quiet(); const v = $('#aiQ').value; if (v.trim()) $('#aiQ').blur(); ask(v); };
+  function micTap(e) {
+    if (e.target.closest('[data-micset]')) { showGuide(); return true; }
+    if (e.target.closest('[data-copy]')) { navigator.clipboard.writeText(location.origin + location.pathname).then(() => toast('주소를 복사했어요. 크롬 주소칸에 붙여 넣으세요'), () => toast('복사하지 못했어요')); return true; }
+    if (e.target.closest('[data-micback]')) { setAsked(0); log().querySelector('.keymic')?.remove(); if (!$('#aiSheet').classList.contains('show')) open(true); mic(); return true; }
+  }
+  // 설정 탭에도 같은 순서를 보여 줌
+  $('#micCard').innerHTML = `<summary>마이크 허용 설정하기<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary><div class="note" style="margin-top:8px">AI 콜 찾기에서 마이크를 쓸 때마다 허용을 물어보면 이렇게 바꿔 주세요.</div>${guide()}`;
+  $('#micCard').addEventListener('click', micTap);
   const tap = e => {
-    if (e.target.closest('[data-micback]')) { setAsked(0); log().querySelector('.keymic').remove(); return mic(); }
+    if (micTap(e)) return;
     const c = e.target.closest('[data-q]'); if (c) return ask(c.dataset.q);
     if (e.target.closest('[data-more]')) { const el = e.target.closest('.aiMsg'); if (el !== lastEl) return toast('다시 검색하면 더 볼 수 있어요'); shown += 20; el.innerHTML = answer(lastQ); return; }
     const it = e.target.closest('[data-id]'); if (!it) return;
