@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#175cd3">
+<meta name="theme-color" content="#f4f6fa">
 <title>차계부 테스트버전</title>
 <meta name="description" content="대리운전·탁송 기사용 차계부와 요금계산기">
 <meta property="og:type" content="website">
@@ -18,140 +18,160 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--blue:#175cd3;--blue2:#e8f0fe;--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--sub:#6b7385;--line:#e3e7ee;--green:#0e9f6e;--red:#e02d3c;--amber:#b7791f}
+:root{--blue:#175cd3;--blue2:#eaf1fd;--bg:#f4f6fa;--card:#fff;--ink:#141b2b;--sub:#5c667a;--line:#e8ebf1;--fill:#eef1f6;--teal:#0b7f74;--teal2:#e3f4f1;--green:#0a8a5f;--red:#d42c3a;--red2:#fdeeef}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px}
-header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
-header h1{font-size:18px;margin:0}
-header small{opacity:.8;font-size:12px}
-main{padding:12px 12px 150px;max-width:640px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button b{font-size:20px;line-height:1}
-nav button.on{color:var(--blue);font-weight:700}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.card h3{margin:0 0 10px;font-size:15px}
-.seg{display:flex;background:#e6e9ef;border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;border-radius:8px;padding:8px;background:none;font-size:15px;color:var(--sub)}
-.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.period{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px}
-.period button{border:0;background:#fff;border-radius:10px;width:44px;height:40px;font-size:18px}
-.period span{font-weight:700;font-size:17px}
-.hero{background:linear-gradient(135deg,#175cd3,#3b82f6);color:#fff}
-.hero .lbl{font-size:13px;opacity:.85}
-.hero .big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:2px 0}
-.hero .rate{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:14px;font-weight:700}
-.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;display:flex;margin-top:12px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;font-variant-numeric:tabular-nums}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+header>div.in{max-width:608px;margin:0 auto;display:flex;align-items:center;gap:4px}
+header h1{font-size:21px;font-weight:800;letter-spacing:-.5px;margin:0 auto 0 0;white-space:nowrap}
+.hsns{display:flex}.hsns a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:50px;height:46px;color:var(--sub);text-decoration:none;font-size:12px;font-weight:600}.hsns svg{width:26px;height:21px}
+#tutBtn{display:flex;align-items:center;gap:5px;border:0;border-radius:12px;background:var(--blue2);color:var(--blue);font-size:15px;font-weight:700;min-height:44px;padding:0 12px;margin-left:4px;white-space:nowrap}#tutBtn .i{width:19px;height:19px}
+main{padding:6px 16px 168px;max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav>div{display:flex;max-width:640px;margin:0 auto}
+nav button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:13px;font-weight:600;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav .i{width:24px;height:24px}
+nav button.on{color:var(--blue);font-weight:800}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px}
+.card h3{margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hh small{font-size:13px;font-weight:500;color:var(--sub);letter-spacing:0}
+.seg{display:flex;background:#e6eaf1;border-radius:13px;padding:4px;gap:2px}
+.seg button{flex:1;border:0;border-radius:10px;min-height:42px;background:none;font-size:16px;font-weight:600;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgba(20,27,43,.12)}
+.period{display:flex;align-items:center;justify-content:space-between;margin:8px -8px}
+.period button{border:0;background:none;border-radius:12px;width:48px;height:48px;color:var(--sub)}
+.period button:active{background:#e6eaf1}
+.period>div{text-align:center;cursor:pointer}.period span{font-weight:800;font-size:18px;letter-spacing:-.3px}
+.period small{display:block;color:var(--blue);font-size:13px;font-weight:700;margin-top:1px}
+.hero{background:var(--blue);color:#fff;padding:20px 18px 18px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.hero .rate{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 11px;font-size:14px;font-weight:700}
+.hero .big{font-size:clamp(34px,11.5vw,46px);font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.hero .sm{font-size:15px;opacity:.92}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;display:flex;gap:2px;margin:16px 0 14px}
 .bar i{display:block;height:100%}
-.legend{display:flex;gap:10px;font-size:12px;margin-top:6px;flex-wrap:wrap;opacity:.9}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kpi{background:var(--card);border-radius:12px;padding:10px 12px}
-.kpi .l{font-size:12px;color:var(--sub)}
-.kpi .v{font-size:19px;font-weight:800;margin-top:2px}
-.kpi .s{font-size:12px;color:var(--sub)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-weight:600;color:var(--sub);font-size:12px;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
-td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
+.trio{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px}
+.trio .l{font-size:14px;display:flex;align-items:center;gap:5px;opacity:.95}.trio .l i{width:9px;height:9px;border-radius:50%}
+.trio .v{font-size:18px;font-weight:800;margin-top:2px;letter-spacing:-.4px}.trio .s{font-size:13px;opacity:.88}
+.kinds{display:grid;grid-template-columns:1fr 1fr}
+.kinds>div{min-width:0}.kinds>div+div{border-left:1px solid var(--line);padding-left:16px}.kinds>div:first-child{padding-right:16px}
+.kinds .n{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.kinds .n b{color:var(--ink)}
+.kinds .w{font-size:clamp(19px,6vw,24px);font-weight:800;margin:8px 0 8px;letter-spacing:-.8px;white-space:nowrap}
+.kinds .d{font-size:14px;color:var(--sub);line-height:1.75}.kinds em{font-style:normal;color:var(--ink)}.kinds .d span{display:flex;justify-content:space-between}
+details.why{margin-top:12px;font-size:14px;color:var(--sub);line-height:1.55}details.why summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600;list-style:none}details.why summary::-webkit-details-marker{display:none}
+details.why summary .i{width:17px;height:17px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:600;color:var(--sub);font-size:13px;text-align:right;padding:0 4px 8px;white-space:nowrap}
+td{text-align:right;padding:12px 4px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+td:first-child{font-weight:600}
 tr.click{cursor:pointer}
 tr.click:active{background:var(--blue2)}
-.neg{color:var(--red)}.pos{color:var(--green)}
-.list .it{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
-.list .it:last-child{border-bottom:0}
-.it .t{font-size:15px;font-weight:600}
-.it .m{font-size:12px;color:var(--sub);margin-top:2px}
-.it .a{text-align:right;font-weight:700}
-.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--blue2);color:var(--blue);margin-right:4px;font-weight:700}
-.tag.ex{background:#fdecee;color:var(--red)}
-label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
-input,select,textarea{width:100%;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit}
-input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
+.neg{color:var(--red)}.pos{color:var(--green);font-weight:700}
+.list .it{display:block;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.list .it:first-child{border-top:0;padding-top:2px}.list .it:last-child{padding-bottom:0}
+.it .r1{display:flex;align-items:center;gap:7px}.it .r1 .ap{font-size:15px;font-weight:700}.it .r1 .tm{font-size:14px;color:var(--sub)}.it .r1 .a{margin-left:auto;font-size:18px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.it .rt{position:relative;margin:9px 0 0 3px;padding-left:18px;font-size:15px;line-height:1.6}
+.it .rt div::before{content:"";position:absolute;left:0;width:9px;height:9px;border-radius:50%;box-sizing:border-box;margin-top:8px;border:2px solid #9aa5b8}
+.it .rt div.to::before{border:0;background:var(--blue)}
+.it .rt.two::after{content:"";position:absolute;left:4px;top:19px;bottom:18px;width:1px;background:#c9d0dc}
+.it .m{font-size:14px;color:var(--sub);margin-top:5px}
+.tag{display:inline-block;font-size:13px;line-height:1;padding:5px 7px;border-radius:7px;background:var(--blue2);color:var(--blue);font-weight:800;white-space:nowrap}
+.tag.tk{background:var(--teal2);color:var(--teal)}
+.tag.ex{background:var(--red2);color:var(--red)}
+label{display:block;font-size:14px;font-weight:600;color:var(--sub);margin:16px 0 6px}
+input,select,textarea{width:100%;font-size:17px;padding:12px 13px;min-height:50px;border:1px solid #d9dee8;border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+input::placeholder{color:#8a93a5}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+#tFare,#eAmt{font-size:26px;font-weight:800;letter-spacing:-.5px;min-height:60px}
 .row{display:flex;gap:8px}
-.row>*{flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 13px;font-size:14px}
+.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{border:1px solid #d9dee8;background:#fff;border-radius:22px;min-height:42px;padding:0 14px;font-size:15px;font-weight:600}
 .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-.quick{display:flex;gap:6px;margin-top:6px}
-.quick button{flex:1;border:0;background:#eef1f6;border-radius:8px;padding:8px 0;font-size:13px}
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;background:var(--blue);color:#fff;margin-top:14px}
-.btn.gray{background:#e6e9ef;color:var(--ink)}
-.btn.red{background:#fdecee;color:var(--red)}
-.btn.small{display:inline-block;width:auto;padding:9px 14px;font-size:14px;margin:0}
-.fab{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:4;padding:8px 12px;background:linear-gradient(rgba(243,245,249,0),var(--bg) 35%);max-width:640px;margin:0 auto}
-.fab button{white-space:nowrap;flex:1;border:0;border-radius:12px;padding:13px 6px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.fab .p{flex:1.4}
-.fab .p{background:var(--blue);color:#fff}
-.fab .e{background:#fff;color:var(--red)}
-.fab .c{background:#fff;color:var(--ink)}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:none;align-items:flex-end}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;border:0;background:#e6eaf1;border-radius:10px;min-height:42px;padding:0;font-size:15px;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:14px;min-height:54px;padding:10px 14px;font-size:17px;font-weight:700;background:var(--blue);color:#fff;margin-top:12px}
+.btn.gray{background:var(--fill);color:var(--ink)}
+.btn.red{background:none;color:var(--red)}
+.btn.small{display:inline-flex;width:auto;min-height:44px;padding:0 13px;font-size:15px;margin:0}
+.btn.small.red{color:var(--sub);background:var(--fill)}
+.fab{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:4;padding:22px 16px 10px;background:linear-gradient(rgba(244,246,250,0),var(--bg) 40%);max-width:640px;margin:0 auto;pointer-events:none}
+.fab button{pointer-events:auto;white-space:nowrap;flex:1;border:0;border-radius:15px;min-height:54px;padding:0 4px;font-size:16px;font-weight:700;background:#fff;box-shadow:0 2px 10px rgba(20,27,43,.12);display:flex;align-items:center;justify-content:center;gap:5px}
+.fab .i{width:20px;height:20px}
+.fab .c{flex:1.75;background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(23,92,211,.32)}
+.fab .e .i{color:var(--red)}.fab .p .i{color:var(--blue)}
+.sheet{position:fixed;inset:0;background:rgba(14,20,34,.5);z-index:20;display:none;align-items:flex-end}
 .sheet.show{display:flex}
-.sheet .box{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
-.sheet h2{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
-.sheet h2 button{border:0;background:#e6e9ef;border-radius:50%;width:34px;height:34px;font-size:16px}
-.result{background:var(--blue2);border-radius:12px;padding:14px;margin-top:14px}
-.result .big{font-size:30px;font-weight:800;color:var(--blue)}
-.line{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
+.sheet .box{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.4px;display:flex;justify-content:space-between;align-items:center}
+.sheet h2 button{border:0;background:#e6eaf1;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}.sheet h2 .i{width:20px;height:20px}
+.sheet .save{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--bg);margin:0 -18px;padding:4px 18px 12px;z-index:1}
+#ocrBox{background:var(--teal2);color:#0c4f48;border-radius:13px;padding:12px 14px;font-size:15px;line-height:1.5;margin-top:8px}
+.result{background:#fff;border-radius:18px;padding:16px 18px;margin:16px 0 12px}
+.result .big{font-size:34px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:16px}
 .line b{font-weight:700}
-.note{font-size:12px;color:var(--sub);line-height:1.5}
-.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:.25s;pointer-events:none}
+.line.sum{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}.line.sum b:last-child{font-size:21px;font-weight:800;color:var(--blue);letter-spacing:-.4px;white-space:nowrap}
+.note{font-size:14px;color:var(--sub);line-height:1.55;word-break:keep-all}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;z-index:30;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:88vw}
 .toast.show{opacity:1}
-.empty{text-align:center;color:var(--sub);padding:18px 0;font-size:14px}
-.mini{height:6px;background:#eef1f6;border-radius:4px;overflow:hidden;margin-top:4px}
-.mini i{display:block;height:100%;background:var(--green)}
+.empty{text-align:center;color:var(--sub);padding:14px 0;font-size:15px}
+.mini{height:5px;background:var(--fill);border-radius:4px;overflow:hidden;margin-top:6px;max-width:84px}
+.mini i{display:block;height:100%;background:var(--green);border-radius:4px}
 .mini i.n{background:var(--red)}
-.ocr{border:2px dashed #b9c6dc;border-radius:12px;padding:14px;text-align:center;color:var(--blue);font-weight:700;background:#fff;margin-top:6px}
-.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kinds>div{background:var(--bg);border-radius:12px;padding:12px;min-width:0}
-.kinds .n{font-size:15px;font-weight:700;display:flex;justify-content:space-between}.kinds .n b{color:var(--blue)}
-.kinds .w{font-size:21px;font-weight:800;margin:6px 0 4px;letter-spacing:-.5px}
-.kinds .d{font-size:13px;color:var(--sub);line-height:1.6}.kinds em{font-style:normal}.kinds .d span{display:flex;justify-content:space-between}
-.mv{position:relative;display:block;text-decoration:none;color:var(--ink);border:2px solid var(--blue)}.mv b{display:block;font-size:18px}.mv span{display:block;font-size:15px;color:var(--sub);margin-top:2px;word-break:keep-all}.mv em{display:block;margin-top:12px;background:var(--blue);color:#fff;border-radius:10px;padding:13px;text-align:center;font-style:normal;font-weight:700;font-size:16px}
-.mv i{position:absolute;top:6px;right:10px;font-size:11px;font-style:normal;color:var(--sub)}
-.ninja{position:relative;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);border:1px solid var(--line)}
-.ninja .nj{font-size:30px}.ninja .tx{flex:1;min-width:0}.ninja b{display:block;font-size:17px}.ninja small{font-size:13px;color:var(--sub);word-break:keep-all}
-.ninja .go{background:#1d2433;color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:700;white-space:nowrap}
-.hsns{display:flex;gap:6px;margin-left:auto;margin-right:6px}.hsns a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;height:46px;border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;font-size:11px;font-weight:700}.hsns svg{width:26px;height:22px}#tutBtn{white-space:nowrap;padding:9px 10px}
-.sn{position:relative}.sn>b{display:block;font-size:17px}.sn>span{font-size:14px;color:var(--sub)}.sn>i{position:absolute;top:6px;right:10px;font-size:11px;font-style:normal;color:var(--sub)}
-.sns{display:flex;gap:8px;margin-top:10px}.sns a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
-.ninja i{position:absolute;top:4px;right:8px;font-size:11px;font-style:normal;color:var(--sub)}
+details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;letter-spacing:-.3px;min-height:30px}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:transform .15s}details.fold[open]>summary .i{transform:rotate(-90deg)}
+.ad{font-size:12px;font-style:normal;color:var(--sub);font-weight:500;margin-left:6px}
+.ninja{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);padding:14px 14px 14px 18px}
+.ninja .tx{flex:1;min-width:0}.ninja b{font-size:16px}.ninja small{display:block;font-size:14px;color:var(--sub);word-break:keep-all;margin-top:2px}
+.ninja .go{background:var(--fill);border-radius:11px;padding:12px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.mv{display:block;text-decoration:none;color:var(--ink)}.mv b{font-size:17px}.mv span{display:block;font-size:15px;color:var(--sub);margin-top:4px;word-break:keep-all;line-height:1.5}.mv em{display:block;margin-top:14px;background:var(--blue2);color:var(--blue);border-radius:13px;padding:14px;text-align:center;font-style:normal;font-weight:700;font-size:16px}
+.sn>b{font-size:17px}.sn>span{display:block;font-size:15px;color:var(--sub);margin-top:4px;word-break:keep-all}
+.sns{display:flex;gap:8px;margin-top:14px}.sns a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:13px;background:var(--fill);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
+#installCard{position:relative;background:var(--blue2)}#installCard h3{padding-right:40px;margin-bottom:6px}#installCard p{margin:0;font-size:15px;line-height:1.5;word-break:keep-all}
+#installX{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--sub)}
+@media (max-width:350px){main{padding-left:12px;padding-right:12px}.card{padding:15px}.kinds .d{font-size:13px}.hsns a{width:42px}.fab{padding-left:12px;padding-right:12px;gap:6px}.fab button{font-size:15px}.trio .v{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .hide{display:none!important}
 </style>
 </head>
 <body>
-<header><div><h1>기사 차계부</h1><small id="hdrSub">대리운전 · 탁송</small></div><div class="hsns"><a href="https://www.youtube.com/@%ED%83%81%EC%86%A1" target="_blank" rel="noopener"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><rect width="48" height="34" rx="9" fill="#f00"/><path d="M19 9.5v15l13-7.5z" fill="#fff"/></svg>유튜브</a><a href="https://www.instagram.com/cha.baedal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#d62976"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/></svg>인스타</a></div><button id="tutBtn" class="btn small" style="background:rgba(255,255,255,.18);min-height:44px">👆 사용법</button></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7.5h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2.5h5L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/><circle cx="12" cy="13" r="3.200"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.600 9.500a2.500 2.500 0 1 1 3.600 2.200c-.800.400-1.200.900-1.200 1.800M12 16.800h.01"/></symbol><symbol id="i-pic" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.500"/><path d="M4 17l5-4 3.500 2.500L16 12l4.500 4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.500-5.600 6.500-11a6.500 6.500 0 0 0-13 0c0 5.400 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.300"/></symbol></svg>
+<header><div class="in"><h1>기사 차계부</h1><div class="hsns"><a href="https://www.youtube.com/@%ED%83%81%EC%86%A1" target="_blank" rel="noopener"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><rect width="48" height="34" rx="9" fill="#f00"/><path d="M19 9.5v15l13-7.5z" fill="#fff"/></svg>유튜브</a><a href="https://www.instagram.com/cha.baedal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#d62976"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/></svg>인스타</a></div><button id="tutBtn"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>사용법</button></div></header>
 <main>
-<div class="card hide" id="installCard" style="position:relative;border:2px solid var(--blue)">
-  <button id="installX" aria-label="닫기" style="position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--sub)">✕</button>
-  <h3 style="padding-right:40px;font-size:17px">📲 바탕화면에 바로가기 설치하기</h3>
-  <div style="font-size:15px;line-height:1.5;word-break:keep-all">한 번만 설치하면 휴대폰 바탕화면에 <b>차계부 그림</b>이 생겨요. 다음부터는 주소를 찾지 않고 그 그림만 누르면 바로 열려요.</div>
-  <button class="btn" id="installBtn" style="width:100%;font-size:18px;padding:16px">설치하기</button>
+<div class="card hide" id="installCard">
+  <button id="installX" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <h3>바탕화면에 바로가기 설치하기</h3>
+  <p>한 번만 설치하면 바탕화면의 <b>차계부 그림</b>을 눌러서 바로 열 수 있어요.</p>
+  <button class="btn" id="installBtn">설치하기</button>
   <div class="note" id="installNote" style="margin-top:8px"></div>
 </div>
   <!-- 1. 한눈에 -->
   <section id="tab-home">
     <div class="seg" id="modeSeg"><button data-m="day" class="on">하루</button><button data-m="month">월별</button><button data-m="year">연도별</button></div>
-    <div class="period"><button id="prevBtn">◀</button><span id="periodLbl"></span><button id="nextBtn">▶</button></div>
+    <div class="period"><button id="prevBtn" aria-label="이전"><svg class="i" aria-hidden="true"><use href="#i-l"/></svg></button><div id="periodBox"><span id="periodLbl"></span><small id="periodNow"></small></div><button id="nextBtn" aria-label="다음"><svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></div>
     <div class="card hero">
-      <div class="lbl">순수익 (운행료 − 수수료 − 경비)</div>
+      <div class="top"><span>순수익</span><span class="rate" id="hRate">수익률 0%</span></div>
       <div class="big" id="hNet">0원</div>
-      <span class="rate" id="hRate">수익률 0%</span>
+      <div class="sm"><span id="kCnt">0콜</span><span id="kAvg"></span></div>
       <div class="bar" id="hBar"></div>
-      <div class="legend"><span><i style="background:#ffd60a"></i>수수료</span><span><i style="background:#ff8fa0"></i>경비</span><span><i style="background:#7ee2b8"></i>순수익</span></div>
+      <div class="trio">
+        <div><div class="l">운행료</div><div class="v" id="kFare">0</div><div class="s" id="kHour"></div></div>
+        <div><div class="l"><i style="background:#ffd60a"></i>수수료</div><div class="v" id="kFee">0</div><div class="s" id="kFeeP"></div></div>
+        <div><div class="l"><i style="background:#ff9fae"></i>경비</div><div class="v" id="kExp">0</div><div class="s" id="kExpP"></div></div>
+      </div>
     </div>
-    <div class="card" id="kindBox"><h3>대리 · 탁송 따로 보기</h3><div class="kinds" id="kindTbl"></div><div class="note" style="margin-top:8px">번 돈 = 운행료 − 수수료 − 복귀 교통비예요. 식비·주유·보험료 같은 경비는 둘로 나눌 수 없어서 위의 순수익에서만 빼요.</div></div>
-    <div class="grid" style="margin-bottom:12px">
-      <div class="kpi"><div class="l">운행료</div><div class="v" id="kFare">0</div><div class="s" id="kCnt">0건</div></div>
-      <div class="kpi"><div class="l">앱 수수료</div><div class="v neg" id="kFee">0</div><div class="s" id="kFeeP">운행료의 0%</div></div>
-      <div class="kpi"><div class="l">각종 경비</div><div class="v neg" id="kExp">0</div><div class="s" id="kExpP">운행료의 0%</div></div>
-      <div class="kpi"><div class="l">1건 평균 순수익</div><div class="v" id="kAvg">0</div><div class="s" id="kHour">&nbsp;</div></div>
-    </div>
+    <div class="card" id="kindBox"><div class="kinds" id="kindTbl"></div><details class="why"><summary><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>어떻게 계산했나요?</summary>운행료에서 수수료와 복귀 교통비를 뺀 돈이에요. 식비, 주유, 보험료는 대리와 탁송으로 나눌 수 없어서 위의 순수익에서만 빼요.</details></div>
+    <div class="card"><h3 class="hh"><span id="listTitle">기록</span><small id="listHint"></small></h3><div id="periodList"></div></div>
+    <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
     <div class="card"><h3>앱별 정산</h3><div id="appTbl"></div></div>
-    <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="nj">📲</span><span class="tx"><b>닌자지지기</b><small>AI 콜 잡기 프로그램 · 가입 후 5일 무료</small></span><span class="go">설치하기</span><i>광고</i></a>
-    <div class="card"><h3>경비 내역</h3><div id="expTbl"></div><div class="note" id="fixedNote"></div></div>
-    <div class="card"><h3 id="listTitle">기록</h3><div id="periodList"></div></div>
-    <div class="card sn"><i>광고</i><b>차배달탁송 영상 보기</b><span>탁송 현장과 일하는 방법을 영상으로 보세요</span><div class="sns"><a href="https://www.youtube.com/@%ED%83%81%EC%86%A1" target="_blank" rel="noopener"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><rect width="48" height="34" rx="9" fill="#f00"/><path d="M19 9.5v15l13-7.5z" fill="#fff"/></svg>유튜브</a><a href="https://www.instagram.com/cha.baedal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#d62976"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/></svg>인스타</a></div></div>
-    <a class="card mv" href="move.html"><i>광고</i><b>탁송 콜이 부족하세요?</b><span>차배달탁송은 가입 첫날부터 탁송 오더방에 들어갑니다.</span><em>차배달탁송 가입하기 →</em></a>
+    <div class="card"><h3>경비 내역</h3><div id="expTbl"></div><div class="note" id="fixedNote" style="margin-top:10px"></div></div>
+    <a class="card mv" href="move.html"><b>탁송 콜이 부족하세요?</b><i class="ad">광고</i><span>차배달탁송은 가입 첫날부터 탁송 오더방에 들어갑니다.</span><em>차배달탁송 가입하기</em></a>
+    <div class="card sn"><b>차배달탁송 영상 보기</b><i class="ad">광고</i><span>탁송 현장과 일하는 방법을 영상으로 보세요</span><div class="sns"><a href="https://www.youtube.com/@%ED%83%81%EC%86%A1" target="_blank" rel="noopener"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><rect width="48" height="34" rx="9" fill="#f00"/><path d="M19 9.5v15l13-7.5z" fill="#fff"/></svg>유튜브</a><a href="https://www.instagram.com/cha.baedal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#d62976"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/></svg>인스타</a></div></div>
   </section>
 
   <!-- 2. 요금 계산기 -->
@@ -160,7 +180,7 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
     <div class="card" style="margin-top:12px">
       <label>출발지</label><input id="cFrom" placeholder="예) 청주 가경동">
       <label>도착지</label><input id="cTo" placeholder="예) 증평 도안면">
-      <button class="btn gray" id="distBtn" style="margin-top:10px">🗺️ 거리 자동으로 찾기</button>
+      <button class="btn gray" id="distBtn" style="margin-top:10px"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>거리 자동으로 찾기</button>
       <div class="note" id="distNote" style="margin-top:6px">주소로 거리를 못 찾으면 아래에 km를 직접 넣어 주세요.</div>
       <label>운행 거리 (km)</label><input id="cKm" type="number" inputmode="decimal" placeholder="예) 25">
       <div id="cDaeriOpt">
@@ -186,38 +206,38 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
       <label>고정 경비 적용 시작 달</label><input id="setStart" type="month"></div>
     <div class="card"><h3>하루 기준</h3><label>하루 시작 시각 (이 시각 전 운행은 전날 수입으로)</label>
       <select id="setDayStart"></select></div>
-    <div class="card"><h3>대리운전 표준요금 기준</h3>
+    <details class="card fold"><summary>대리운전 표준요금 기준<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary>
       <div class="row"><div><label>기본요금</label><input id="d_base" type="number"></div><div><label>기본거리(km)</label><input id="d_baseKm" type="number"></div></div>
       <div class="row"><div><label>추가 1km당</label><input id="d_perKm" type="number"></div><div><label>반올림 단위</label><input id="d_round" type="number"></div></div>
       <div class="row"><div><label>심야 할증 %</label><input id="d_night" type="number"></div><div><label>주말 할증 %</label><input id="d_weekend" type="number"></div></div>
-      <div class="row"><div><label>심야 시작(시)</label><input id="d_nightFrom" type="number"></div><div><label>심야 끝(시)</label><input id="d_nightTo" type="number"></div></div></div>
-    <div class="card"><h3>탁송 표준요금 기준</h3>
+      <div class="row"><div><label>심야 시작(시)</label><input id="d_nightFrom" type="number"></div><div><label>심야 끝(시)</label><input id="d_nightTo" type="number"></div></div></details>
+    <details class="card fold"><summary>탁송 표준요금 기준<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary>
       <div class="row"><div><label>기본요금</label><input id="t_base" type="number"></div><div><label>기본거리(km)</label><input id="t_baseKm" type="number"></div></div>
       <div class="row"><div><label>추가 1km당</label><input id="t_perKm" type="number"></div><div><label>반올림 단위</label><input id="t_round" type="number"></div></div>
-      <div class="note">처음 값은 한성 카톡 실제 요금(청주 3.5만, 대전 5만, 대구 8만, 부산 13만)에 맞춰 잡았어요.</div></div>
+      <div class="note">처음 값은 한성 카톡 실제 요금(청주 3.5만, 대전 5만, 대구 8만, 부산 13만)에 맞춰 잡았어요.</div></details>
     <div class="card"><h3>백업 · 엑셀</h3>
       <div class="note">기록은 이 휴대폰 안에만 저장돼요. 폰을 바꾸거나 브라우저 기록을 지우기 전에 꼭 백업 파일을 저장하세요.</div>
       <button class="btn" id="csvBtn">엑셀로 내보내기 (CSV)</button>
       <button class="btn gray" id="bakBtn">백업 파일 저장</button>
       <button class="btn gray" id="resBtn">백업 파일 불러오기</button><input type="file" id="resFile" accept=".json,application/json" class="hide">
       <button class="btn red" id="wipeBtn">기록 전부 지우기</button></div>
-    <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="nj">📲</span><span class="tx"><b>닌자지지기</b><small>AI 콜 잡기 프로그램 · 가입 후 5일 무료</small></span><span class="go">설치하기</span><i>광고</i></a>
-    <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2">👆 사용법 다시 보기</button></div>
+    <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
+    <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>사용법 다시 보기</button></div>
     <div class="note" style="text-align:center;padding:10px">차배달탁송 · 기사 차계부 v1</div>
   </section>
 </main>
 
-<div class="fab" id="fab"><button class="c" id="fabCap">📷 콜카드 캡처</button><button class="e" id="fabExp">− 경비</button><button class="p" id="fabTrip">+ 운행</button></div>
+<div class="fab" id="fab"><button class="c" id="fabCap"><svg class="i" aria-hidden="true"><use href="#i-cam"/></svg>콜카드 캡처</button><button class="p" id="fabTrip"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>운행</button><button class="e" id="fabExp"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg>경비</button></div>
 <!-- multiple: 안드로이드 크롬에서 카메라/파일 대신 사진(갤러리) 고르기 화면이 바로 열림 -->
 <input type="file" id="capFile" accept="image/*" multiple class="hide">
 
-<nav><button data-t="home" class="on"><b>📊</b>한눈에</button><button data-t="calc"><b>🧮</b>요금계산</button><button data-t="set"><b>⚙️</b>설정</button></nav>
+<nav><div><button data-t="home" class="on"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>한눈에</button><button data-t="calc"><svg class="i" aria-hidden="true"><use href="#i-calc"/></svg>요금계산</button><button data-t="set"><svg class="i" aria-hidden="true"><use href="#i-set"/></svg>설정</button></div></nav>
 
 <!-- 운행 입력 -->
 <div class="sheet" id="tripSheet"><div class="box">
-  <h2><span id="tripTitle">운행 기록</span><button data-close>✕</button></h2>
+  <h2><span id="tripTitle">운행 기록</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
   <div id="ocrBox" class="note hide"></div>
-  <button class="btn gray hide" id="tPhoto" style="margin:8px 0 0;color:var(--blue);background:var(--blue2)">🚗 이 콜 차량 사진 찾기</button>
+  <button class="btn hide" id="tPhoto" style="margin:8px 0 0;color:var(--teal);background:var(--teal2)"><svg class="i" aria-hidden="true"><use href="#i-pic"/></svg>이 콜 차량 사진 찾기</button>
   <label>종류</label><div class="seg" id="tKind"><button data-k="대리" class="on">대리운전</button><button data-k="탁송">탁송</button></div>
   <label>앱</label><div class="chips" id="tApps"></div>
   <label>운행료 (원)</label><input id="tFare" type="number" inputmode="numeric" placeholder="예) 25000">
@@ -229,27 +249,27 @@ input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
   <div class="row"><div><label>출발</label><input id="tFrom" placeholder="청주 가경동"></div><div><label>도착</label><input id="tTo" placeholder="증평"></div></div>
   <label>메모</label><input id="tMemo" placeholder="차종 등">
   <div class="result" id="tSum"></div>
-  <button class="btn" id="tSave">저장</button>
+  <div class="save"><button class="btn" id="tSave">저장</button></div>
   <button class="btn red hide" id="tDel">이 기록 지우기</button>
 </div></div>
 
 <!-- 경비 입력 -->
 <div class="sheet" id="expSheet"><div class="box">
-  <h2><span>경비 기록</span><button data-close>✕</button></h2>
+  <h2><span>경비 기록</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
   <label>항목</label><div class="chips" id="eCats"></div>
   <label>금액 (원)</label><input id="eAmt" type="number" inputmode="numeric">
   <div class="quick"><button data-add="1000">+1천</button><button data-add="5000">+5천</button><button data-add="10000">+1만</button><button data-add="50000">+5만</button><button data-add="0">지움</button></div>
   <label>날짜</label><input id="eDate" type="date">
   <label>메모</label><input id="eMemo">
-  <button class="btn" id="eSave">저장</button>
+  <div class="save"><button class="btn" id="eSave">저장</button></div>
   <button class="btn red hide" id="eDel">이 기록 지우기</button>
 </div></div>
 
 <!-- 탁송 차량 사진 찾기 -->
 <div class="sheet" id="photoSheet"><div class="box">
-  <h2><span>차량 사진 찾기</span><button data-close>✕</button></h2>
+  <h2><span>차량 사진 찾기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
   <div id="phInfo" style="font-size:14px;line-height:1.5"></div>
-  <div class="phNav" id="phNav"><button id="phPrev" aria-label="전날">◀</button><b id="phDay"></b><button id="phNext" aria-label="다음날">▶</button></div>
+  <div class="phNav" id="phNav"><button id="phPrev" aria-label="전날"><svg class="i" aria-hidden="true"><use href="#i-l"/></svg></button><b id="phDay"></b><button id="phNext" aria-label="다음날"><svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></div>
   <div id="phBody"></div>
   <input type="file" id="phFile" accept="image/*" multiple class="hide">
 </div></div>
@@ -345,22 +365,24 @@ function summarize(test, fixed) {
 function render() {
   const r = range(), y = cur.getFullYear(), m = cur.getMonth() + 1;
   $('#periodLbl').textContent = r.label;
+  const isNow = r.test(ymd(workToday()));
+  $('#periodNow').textContent = isNow ? { day: '오늘', month: '이번 달', year: '올해' }[mode] : '오늘로 가기';
   const S = summarize(r.test, fixedFor(mode, y, m, cur.getDate()));
   $('#hNet').textContent = won(S.net) + '원';
   $('#hNet').style.color = S.net < 0 ? '#ffd0d5' : '#fff';
   $('#hRate').textContent = `수익률 ${pct(S.net, S.fare).toFixed(1)}%`;
   const tot = Math.max(S.fare, S.fee + S.exp, 1);
-  $('#hBar').innerHTML = `<i style="width:${S.fee / tot * 100}%;background:#ffd60a"></i><i style="width:${S.exp / tot * 100}%;background:#ff8fa0"></i><i style="width:${Math.max(S.net, 0) / tot * 100}%;background:#7ee2b8"></i>`;
-  $('#kFare').textContent = won(S.fare); $('#kCnt').textContent = `${S.trips.length}건`;
-  $('#kFee').textContent = won(S.fee); $('#kFeeP').textContent = `운행료의 ${pct(S.fee, S.fare).toFixed(1)}%`;
-  $('#kExp').textContent = won(S.exp); $('#kExpP').textContent = `운행료의 ${pct(S.exp, S.fare).toFixed(1)}%`;
-  $('#kAvg').textContent = S.trips.length ? won(S.net / S.trips.length) : '-';
-  $('#kHour').textContent = S.trips.length ? `1건 평균 운행료 ${won(S.fare / S.trips.length)}` : ' ';
+  $('#hBar').innerHTML = `<i style="width:${S.fee / tot * 100}%;background:#ffd60a"></i><i style="width:${S.exp / tot * 100}%;background:#ff9fae"></i><i style="width:${Math.max(S.net, 0) / tot * 100}%;background:#fff"></i>`;
+  $('#kFare').textContent = won(S.fare); $('#kCnt').textContent = `${S.trips.length}콜`;
+  $('#kFee').textContent = won(S.fee); $('#kFeeP').textContent = S.fare ? pct(S.fee, S.fare).toFixed(1) + '%' : '';
+  $('#kExp').textContent = won(S.exp); $('#kExpP').textContent = S.fare ? pct(S.exp, S.fare).toFixed(1) + '%' : '';
+  $('#kAvg').textContent = S.trips.length ? `, 1콜에 평균 ${won(S.net / S.trips.length)}원` : '';
+  $('#kHour').textContent = S.trips.length ? `콜당 ${won(S.fare / S.trips.length)}` : '';
 
   // 대리·탁송 따로
   $('#kindTbl').innerHTML = [['대리', '대리운전'], ['탁송', '탁송']].map(([k, nm]) => {
     const L = S.trips.filter(t => t.kind === k), f = L.reduce((s, t) => s + t.fare, 0), fe = L.reduce((s, t) => s + t.fee, 0), mv = L.reduce((s, t) => s + (t.move || 0), 0), w = f - fe - mv;
-    return `<div><div class="n">${nm}<b>${L.length}콜</b></div><div class="w${w < 0 ? ' neg' : ''}">${won(w)}원</div><div class="d"><span>운행료<em>${won(f)}</em></span><span>수수료<em>−${won(fe)}</em></span><span>교통비<em>−${won(mv)}</em></span><span>1콜 평균<em>${L.length ? won(w / L.length) : '-'}</em></span></div></div>`;
+    return `<div><div class="n"><span class="tag${k === '탁송' ? ' tk' : ''}">${nm}</span><b>${L.length}콜</b></div><div class="w${w < 0 ? ' neg' : ''}">${won(w)}원</div><div class="d"><span>운행료<em>${won(f)}</em></span><span>수수료<em>−${won(fe)}</em></span><span>교통비<em>−${won(mv)}</em></span><span>1콜 평균<em>${L.length ? won(w / L.length) : '-'}</em></span></div></div>`;
   }).join('');
 
   // 앱별
@@ -378,14 +400,14 @@ function render() {
 
   // 아래 목록
   if (mode === 'day') {
-    $('#listTitle').textContent = '이날 기록 (누르면 고치기)';
+    $('#listTitle').textContent = '이날 기록'; $('#listHint').textContent = S.trips.length + S.exps.length ? '누르면 고칠 수 있어요' : '';
     const items = [...S.trips.map(t => ({ k: 't', t: t.t, o: t })), ...S.exps.map(e => ({ k: 'e', t: e.d + 'T99', o: e }))].sort((a, b) => a.t < b.t ? -1 : 1);
     $('#periodList').innerHTML = items.length ? `<div class="list">${items.map(i => i.k === 't' ?
-      `<div class="it" data-trip="${i.o.id}"><div><div class="t"><span class="tag">${i.o.kind}</span>${i.o.app}</div><div class="m">${i.o.t.slice(11)} ${[i.o.from, i.o.to].filter(Boolean).join(' → ')} ${i.o.memo || ''}</div></div><div class="a">${won(i.o.fare)}<div class="m">수수료 ${won(i.o.fee)}${i.o.move ? ` · ${i.o.moveType} ${won(i.o.move)}` : ''}</div></div></div>` :
-      `<div class="it" data-exp="${i.o.id}"><div><div class="t"><span class="tag ex">경비</span>${i.o.cat}</div><div class="m">${i.o.memo || ''}</div></div><div class="a neg">−${won(i.o.amt)}</div></div>`).join('')}</div>` : '<div class="empty">아래 <b>+ 운행</b> 버튼으로 기록하세요</div>';
+      `<div class="it" data-trip="${i.o.id}"><div class="r1"><span class="tag${i.o.kind === '탁송' ? ' tk' : ''}">${i.o.kind}</span><span class="ap">${i.o.app}</span><span class="tm">${i.o.t.slice(11)}</span><span class="a">${won(i.o.fare)}원</span></div>${i.o.from || i.o.to ? `<div class="rt${i.o.from && i.o.to ? ' two' : ''}">${i.o.from ? `<div>${i.o.from}</div>` : ''}${i.o.to ? `<div class="to">${i.o.to}</div>` : ''}</div>` : ''}<div class="m">수수료 ${won(i.o.fee)}${i.o.move ? `, ${i.o.moveType} ${won(i.o.move)}` : ''}${i.o.memo ? `<br>${i.o.memo}` : ''}</div></div>` :
+      `<div class="it" data-exp="${i.o.id}"><div class="r1"><span class="tag ex">경비</span><span class="ap">${i.o.cat}</span><span class="tm">${i.o.memo || ''}</span><span class="a neg">−${won(i.o.amt)}원</span></div></div>`).join('')}</div>` : '<div class="empty">아래 <b>콜카드 캡처</b>를 눌러 첫 콜을 넣어 보세요</div>';
   } else {
     const isM = mode === 'month';
-    $('#listTitle').textContent = isM ? '일별 정산 (누르면 그날 보기)' : '월별 정산 (누르면 그달 보기)';
+    $('#listTitle').textContent = isM ? '날짜별 정산' : '달별 정산'; $('#listHint').textContent = isM ? '누르면 그날이 나와요' : '누르면 그달이 나와요';
     const n = isM ? daysIn(y, m) : 12, rowsL = [];
     let maxAbs = 1;
     for (let i = 1; i <= n; i++) {
@@ -402,7 +424,7 @@ function render() {
 $('#modeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; $$('#modeSeg button').forEach(x => x.classList.toggle('on', x === b)); render(); };
 function shift(d) { if (mode === 'day') cur.setDate(cur.getDate() + d); else if (mode === 'month') cur = new Date(cur.getFullYear(), cur.getMonth() + d, 1); else cur = new Date(cur.getFullYear() + d, 0, 1); render(); }
 $('#prevBtn').onclick = () => shift(-1); $('#nextBtn').onclick = () => shift(1);
-$('#periodLbl').onclick = () => { cur = workToday(); render(); };
+$('#periodBox').onclick = () => { cur = workToday(); render(); };
 $('#periodList').onclick = e => {
   const tr = e.target.closest('[data-go]'), it = e.target.closest('[data-trip],[data-exp]');
   if (tr) { const i = +tr.dataset.go; if (mode === 'month') { cur = new Date(cur.getFullYear(), cur.getMonth(), i); setMode('day'); } else { cur = new Date(cur.getFullYear(), i - 1, 1); setMode('month'); } }
@@ -455,7 +477,7 @@ function tripCalc() {
   if (!feeTouched) $('#tFee').value = fare ? Math.round(fare * appRate(T.app) / 100 / 10) * 10 : '';
   const fee = +$('#tFee').value || 0, move = +$('#tMove').value || 0, net = fare - fee - move;
   $('#tFeeP').textContent = fare ? `(${pct(fee, fare).toFixed(1)}%)` : `(${T.app} 기본 ${appRate(T.app)}%)`;
-  $('#tSum').innerHTML = `<div class="line"><span>운행료</span><b>${won(fare)}</b></div><div class="line"><span>− 수수료</span><b class="neg">${won(fee)}</b></div><div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div><div class="line" style="border-top:1px solid #c7d6f3;margin-top:4px;padding-top:8px"><span>이 운행 순수익</span><b style="font-size:20px;color:var(--blue)">${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>`;
+  $('#tSum').innerHTML = `<div class="line"><span>운행료</span><b>${won(fare)}</b></div><div class="line"><span>− 수수료</span><b class="neg">${won(fee)}</b></div><div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div><div class="line sum"><span>이 운행 순수익</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>`;
 }
 $('#tFare').oninput = tripCalc; $('#tMove').oninput = tripCalc;
 $('#tFee').oninput = () => { feeTouched = true; tripCalc(); };
@@ -518,7 +540,7 @@ async function readImage(blob, when, left = 0) {
   openTrip(null, { _ocr: true });
   const more = left ? `<br>📚 남은 캡처 ${left}장 — 저장하면 다음 장을 읽어요.` : '';
   const box = $('#ocrBox'); box.classList.remove('hide');
-  box.innerHTML = '📷 캡처에서 글자를 읽는 중이에요… (처음 한 번은 20~40초 걸려요)';
+  box.innerHTML = '캡처에서 글자를 읽는 중이에요… (처음 한 번은 20~40초 걸려요)';
   try {
     await loadTess();
     // 앱 화면은 글자가 띄엄띄엄 있어서 '흩어진 글자' 모드(11)가 가장 잘 읽음, 못 읽으면 자동(3)으로 한 번 더
@@ -593,9 +615,9 @@ function calc() {
     const fee = Math.round(fare * appRate(cApp) / 100 / 10) * 10, net = fare - fee - move;
     $('#cResult').innerHTML = `<div class="note">${cKind} 표준요금 (${km}km)</div><div class="big">${won(fare)}원</div>
       ${parts.map(p => `<div class="line"><span>${p[0]}</span><span>${won(p[1])}</span></div>`).join('')}
-      <div class="line" style="border-top:1px solid #c7d6f3;margin-top:6px;padding-top:8px"><span>− ${cApp} 수수료 ${appRate(cApp)}%</span><b class="neg">${won(fee)}</b></div>
+      <div class="line"><span>− ${cApp} 수수료 ${appRate(cApp)}%</span><b class="neg">${won(fee)}</b></div>
       <div class="line"><span>− 복귀 교통비</span><b class="neg">${won(move)}</b></div>
-      <div class="line"><span><b>내 손에 남는 돈</b></span><b style="font-size:20px;color:var(--blue)">${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>
+      <div class="line sum"><span>내 손에 남는 돈</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>
       <button class="btn" id="calcRec">이 요금으로 운행 기록하기</button>`;
     $('#calcRec').onclick = () => openTrip(null, { kind: cKind, app: cApp, fare, fee, move, from: $('#cFrom').value, to: $('#cTo').value, t: cKind === '대리' ? $('#cTime').value : localDT(new Date()) });
   }

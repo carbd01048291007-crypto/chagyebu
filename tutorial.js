@@ -4,7 +4,7 @@ const Tutorial = (() => {
   const css = document.createElement('style');
   css.textContent = `
 #tut{position:fixed;inset:0;z-index:50;touch-action:none;overscroll-behavior:contain}
-#tut .hole{position:absolute;border-radius:14px;box-shadow:0 0 0 4px #ffd60a,0 0 0 9999px rgba(10,16,32,.74);pointer-events:none}
+#tut .hole{position:absolute;border-radius:18px;box-shadow:0 0 0 4px #ffd60a,0 0 0 9999px rgba(10,16,32,.74);pointer-events:none}
 #tut .hole.tap{animation:tutRing 1.1s ease-in-out infinite}
 #tut .hand{position:absolute;font-size:52px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 #tut .hand.up{animation:tutUp .8s ease-in-out infinite alternate}#tut .hand.down{animation:tutDn .8s ease-in-out infinite alternate}

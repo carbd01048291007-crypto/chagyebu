@@ -122,7 +122,7 @@ const Photos = (() => {
 
   function big(list, i) {
     const el = document.createElement('div'); el.id = 'phBig'; let url = null, f = null, seq = 0;
-    el.innerHTML = '<div class="cap"></div><div class="im"></div><div class="bar2"><button class="pv">◀</button><button class="sh">보내기</button><button class="nx">▶</button><button class="cl">닫기</button></div>';
+    el.innerHTML = '<div class="cap"></div><div class="im"></div><div class="bar2"><button class="pv" aria-label="이전 사진"><svg class="i" aria-hidden="true"><use href="#i-l"/></svg></button><button class="sh">보내기</button><button class="nx" aria-label="다음 사진"><svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button><button class="cl">닫기</button></div>';
     document.body.appendChild(el); const q = s => el.querySelector(s);
     const show = async k => {
       i = (k + list.length) % list.length; const my = ++seq, x = list[i], d = new Date(x.t); f = null;
