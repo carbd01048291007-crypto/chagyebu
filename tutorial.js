@@ -40,13 +40,14 @@ const Tutorial = (() => {
     { at: '#fabExp', tap: 1, h: '⑥ 경비 넣기', p: '식비, 주유, 택시비처럼 쓴 돈은 여기에 넣어요.', a: '여기를 눌러 보세요', go: () => openExp() },
     { at: '#eCats', pre: () => { if (!$('#expSheet').classList.contains('show')) openExp(); }, h: '항목을 고르고 금액을 넣어요', p: '항목을 고르고, 금액을 넣고, 맨 아래 <b>저장</b>을 누르면 끝이에요.' },
     { at: '#modeSeg [data-m="month"]', tap: 1, pre: () => { closeSheets(); showTab('home'); setMode('day'); }, h: '⑦ 한 달 정산', p: '하루, 월별, 연도별로 바꿔서 볼 수 있어요.', a: '월별을 눌러 보세요', go: () => setMode('month') },
-    { at: 'nav [data-t="calc"]', tap: 1, h: '⑧ 요금 계산기', p: '콜을 잡기 전에 거리로 <b>적당한 요금</b>을 알아볼 수 있어요.', a: '여기를 눌러 보세요', go: () => showTab('calc') },
+    { at: 'nav [data-t="ana"]', tap: 1, h: '⑧ 내 분석', p: '기록이 쌓이면 나한테 <b>많이 남는 시간, 요일, 동네</b>를 알려 줘요.', a: '여기를 눌러 보세요', go: () => showTab('ana') },
+    { at: 'nav [data-t="calc"]', tap: 1, h: '⑨ 요금 계산기', p: '콜을 잡기 전에 거리로 <b>적당한 요금</b>을 알아볼 수 있어요.', a: '여기를 눌러 보세요', go: () => showTab('calc') },
     { at: '#cFrom', pre: () => showTab('calc'), h: '출발지와 도착지를 넣어요', p: '거리를 자동으로 찾아서 표준요금과 내 손에 남는 돈을 보여 줘요.' },
-    { at: 'nav [data-t="set"]', tap: 1, h: '⑨ 설정', p: '처음에 <b>한 번만</b> 맞춰 두면 돼요.', a: '설정을 눌러 보세요', go: () => showTab('set') },
+    { at: 'nav [data-t="set"]', tap: 1, h: '⑩ 설정', p: '처음에 <b>한 번만</b> 맞춰 두면 돼요.', a: '설정을 눌러 보세요', go: () => showTab('set') },
     { at: '#setFixed', pre: () => showTab('set'), h: '보험료와 프로그램비', p: '매달 나가는 돈을 <b>내 금액으로</b> 고쳐 주세요. 날마다 나눠서 자동으로 빠져요.' },
-    { at: '#bakBtn', pre: () => showTab('set'), h: '⑩ 백업', p: '기록은 이 폰 안에만 있어요. 가끔 이 버튼으로 <b>백업 파일</b>을 저장해 두세요.' },
+    { at: '#bakBtn', pre: () => showTab('set'), h: '⑪ 백업', p: '기록은 이 폰 안에만 있어요. 가끔 이 버튼으로 <b>백업 파일</b>을 저장해 두세요.' },
     { at: '#installBtn', tap: 1, when: () => !isApp && (isIOS || isAnd || !!deferred), pre: () => { closeSheets(); showTab('home'); setMode('day'); showInst(true); },
-      h: '⑪ 바탕화면에 바로가기 설치하기', p: '휴대폰 바탕화면에 <b>차계부 그림</b>을 만들어 두는 거예요. 다음부터는 그 그림만 누르면 바로 열려요.<br>' + (isIOS ? '아이폰은 버튼을 누르면 설치 순서를 알려 줘요.' : notChrome ? '누르면 크롬이 열려요. 거기서 <b>설치하기</b>를 한 번 더 누르세요.' : '누른 뒤 <b>[설치]</b>를 한 번 더 누르면 끝이에요.'),
+      h: '⑫ 바탕화면에 바로가기 설치하기', p: '휴대폰 바탕화면에 <b>차계부 그림</b>을 만들어 두는 거예요. 다음부터는 그 그림만 누르면 바로 열려요.<br>' + (isIOS ? '아이폰은 버튼을 누르면 설치 순서를 알려 줘요.' : notChrome ? '누르면 크롬이 열려요. 거기서 <b>설치하기</b>를 한 번 더 누르세요.' : '누른 뒤 <b>[설치]</b>를 한 번 더 누르면 끝이에요.'),
       a: '설치하기를 눌러 보세요', next: '나중에', leave: () => { showTab('home'); showInst(true); scrollTo(0, 0); $('#installBtn').click(); } },
     { pre: () => { showTab('home'); setMode('day'); }, h: '🎉 다 배우셨어요!', p: '이제 콜카드를 캡처해서 첫 기록을 남겨 보세요.<br>다시 보고 싶으면 맨 위 <b>사용법</b>을 누르세요.', next: '차계부 쓰기', end: 1 }
   ];
