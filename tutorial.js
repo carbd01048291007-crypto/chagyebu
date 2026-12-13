@@ -106,8 +106,10 @@ const Tutorial = (() => {
 })();
 $('#tutBtn').onclick = () => Tutorial.start();
 $('#tutBtn2').onclick = () => Tutorial.start();
-// 처음 한 번 자동으로. 폰 브라우저에서는 설치 안내가 먼저라, 설치한 앱에서 열거나 설치 안내를 닫으면 시작
+// 처음 실행하면 사용법부터 보여 줌 (설치는 안내 마지막 단계에 있음).
+// 단, 카톡 등에서 [설치하기]를 눌러 크롬으로 넘어온 경우(install=1)는 설치가 먼저, 설치 칸을 닫으면 사용법
 if (!DB.settings.tutDone && !SHARED_OPEN) {
-  if ($('#installCard').classList.contains('hide')) setTimeout(() => { if (!$('.sheet.show')) Tutorial.start(); }, 500);
-  else $('#installX').addEventListener('click', () => setTimeout(() => { if (!DB.settings.tutDone) Tutorial.start(); }, 200));
+  const go = ms => setTimeout(() => { if (!DB.settings.tutDone && !$('.sheet.show')) Tutorial.start(); }, ms);
+  if (!isApp && location.search.includes('install=1')) $('#installX').addEventListener('click', () => go(200));
+  else go(300);
 }
