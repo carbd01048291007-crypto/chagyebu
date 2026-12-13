@@ -36,6 +36,39 @@ details p{margin:8px 0 0;color:#333}
 .kakao{background:#FEE500;color:#191600}
 .yt{background:#fff;color:var(--ink);border:1px solid #ddd}
 footer{text-align:center;color:var(--sub);font-size:13px;padding:24px 16px 40px}
+/* 길: 왼쪽 도로 위에 단계가 놓인다 */
+#call-flow .flow{position:relative;padding-left:56px}
+#call-flow .flow::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:24px;border-radius:12px;background:#4a4d52}
+#call-flow .flow::after{content:"";position:absolute;left:21px;top:18px;bottom:18px;width:2px;background:repeating-linear-gradient(#fff 0 10px,transparent 10px 20px)}
+#call-flow .phase{font-weight:700;color:var(--o);font-size:15px;margin:22px 0 8px}
+#call-flow .phase:first-child{margin-top:0}
+#call-flow .step{position:relative;border:1px solid #dcdcdc;border-radius:10px;margin:0 0 10px;background:#fff;padding:0}
+#call-flow .step::before{content:attr(data-n);position:absolute;z-index:1;left:-52px;top:13px;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--o);color:var(--o);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+#call-flow .step[open]{border-color:var(--o)}
+#call-flow .step[open]::before{background:var(--o);color:#fff}
+#call-flow summary{list-style:none;cursor:pointer;padding:12px 40px 12px 14px;position:relative;border-radius:10px}
+#call-flow summary::-webkit-details-marker{display:none}
+#call-flow summary::after{content:"";position:absolute;right:17px;top:22px;width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#call-flow .step[open] summary::after{transform:rotate(225deg);top:27px}
+#call-flow summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#call-flow summary b{display:block;font-size:18px;line-height:1.4}
+#call-flow summary span{display:block;color:var(--sub);font-size:15px}
+#call-flow .in{padding:0 14px 14px}
+#call-flow .in ul{margin:0;padding-left:20px}
+#call-flow .in li{margin:5px 0}
+#call-flow .say{background:#f4f4f5;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:16px}
+#call-flow .say i{font-style:normal;color:var(--sub);font-size:14px;display:block}
+#call-flow .stop{background:#fdecea;border-radius:8px;padding:10px 12px;margin:10px 0 0;color:#8c1d18}
+#call-flow .shots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 10px}
+#call-flow .shots div{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.4}
+#call-flow .shots strong{display:block;font-size:16px}
+#call-flow table{width:100%;border-collapse:collapse;font-size:16px;margin-top:10px}
+#call-flow td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}
+#call-flow td:first-child{font-weight:700;white-space:nowrap;padding-right:12px}
+#call-flow{word-break:keep-all;overflow-wrap:anywhere}
+#call-flow .lead{margin:-6px 0 18px;color:var(--sub);font-size:15px}
+#call-flow summary b{font-weight:700}
+#call-flow summary span{font-weight:400}
 </style>
 </head>
 <body>
@@ -119,8 +152,108 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:24px 16px 40px}
   </ul>
 </section>
 
+<section id="call-flow">
+  <h2><span class="n">⑦</span>콜 한 건 진행 순서</h2>
+  <p class="lead">칸을 누르면 할 일이 펼쳐집니다.</p>
+
+  <div class="flow">
+    <div class="phase">콜 잡기</div>
+
+    <details class="step" data-n="1">
+      <summary><b>확인하고 콜 잡기</b><span>내 보험, 시간, 도착지 세 가지</span></summary>
+      <div class="in"><ul>
+        <li>내 보험으로 되는 차인지, 시간 안에 갈 수 있는지, 도착지에 기사가 너무 많은 곳은 아닌지 봅니다.</li>
+        <li><b>오더방:</b> 그 오더에 답글로 'ㅇ'을 답니다. 제일 먼저 단 기사님께 배차됩니다.</li>
+        <li><b>프로그램(아이드라이버·로지·콜마너):</b> 콜을 누르면 9초가 주어집니다. 그 안에 '배차'나 '상세정보보기'를 눌러야 잡힙니다.</li>
+        <li>프로그램 콜은 충전금이 운임의 20% 이상 있어야 잡을 수 있습니다. 10만 원 콜이면 2만 원입니다.</li>
+      </ul></div>
+    </details>
+
+    <details class="step" data-n="2">
+      <summary><b>상황실에 먼저 전화</b><span>통화해야 배차가 확정됩니다</span></summary>
+      <div class="in"><ul>
+        <li>전화하기 전에 출발지까지 몇 분 걸리는지 먼저 봅니다.</li>
+        <li>차 위치, 키 위치, 차주 연락처, <b>사진 보낼 곳</b>을 받아 적습니다.</li>
+        <li>통화 녹음을 켜 두면 나중에 다시 확인할 수 있습니다.</li>
+      </ul>
+      <div class="say"><i>이렇게 말하면 됩니다</i>"안녕하세요. 대구에서 대전 가는 콜 잡은 차배달 기사입니다. 출발지까지 30분 정도 걸립니다."</div>
+      <div class="stop">콜을 잡았다고 바로 내 콜이 되는 것은 아닙니다. 상황실이 거리와 시간을 듣고 확정합니다.</div></div>
+    </details>
+
+    <details class="step" data-n="3">
+      <summary><b>고객과 통화하고 출발지로 이동</b><span>상황실 통화가 끝난 다음에</span></summary>
+      <div class="in"><ul>
+        <li>상세 정보는 콜 카드나 문자로 옵니다.</li>
+        <li>출발지나 차 받으실 분께 전화해 확인한 뒤 이동합니다.</li>
+      </ul></div>
+    </details>
+
+    <div class="phase">출발지에서</div>
+
+    <details class="step" data-n="4">
+      <summary><b>차 점검</b><span>익숙해지면 승용차는 1분</span></summary>
+      <div class="in"><ul>
+        <li>엔진오일, 냉각수, 타이어를 봅니다.</li>
+        <li>차를 한 바퀴 돌며 긁히거나 찍힌 곳을 찾습니다.</li>
+        <li>밤이나 지하주차장에서는 랜턴이 꼭 필요합니다.</li>
+      </ul></div>
+    </details>
+
+    <details class="step" data-n="5">
+      <summary><b>출발 사진 찍기</b><span>나를 지켜 주는 증거입니다</span></summary>
+      <div class="in">
+        <div class="shots">
+          <div><strong>계기판</strong>주행거리와 남은 연료</div>
+          <div><strong>네 면</strong>앞, 뒤, 왼쪽, 오른쪽</div>
+          <div><strong>45도 네 방향</strong>모서리마다 한 장씩</div>
+          <div><strong>타이어 전부</strong>휠 손상도 같이</div>
+          <div><strong>앞유리</strong>돌 맞은 자국은 손가락을 대고</div>
+          <div><strong>흠집</strong>보이는 곳마다 가까이</div>
+        </div>
+        <ul>
+          <li>사진은 상황실이 통화 때 알려 준 곳으로 보냅니다.</li>
+          <li>승용차는 2주, 화물차는 3개월 이상 보관합니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="phase">운행과 도착</div>
+
+    <details class="step" data-n="6">
+      <summary><b>운행</b><span>도착 예정 시간을 미리 알리기</span></summary>
+      <div class="in"><ul>
+        <li>가는 중에 도착지에 전화나 문자로 도착 예정 시간을 알립니다.</li>
+        <li>주유할 때는 경유인지 휘발유인지 꼭 확인합니다. 영수증은 반듯하게 펴서 찍어 보냅니다.</li>
+        <li>친구나 가족을 태우면 안 됩니다. 보험이 되지 않습니다.</li>
+      </ul></div>
+    </details>
+
+    <details class="step" data-n="7">
+      <summary><b>도착 사진 찍고 차 넘기기</b><span>출발 때와 똑같이 한 번 더</span></summary>
+      <div class="in"><ul>
+        <li>출발할 때 찍은 사진과 같은 자리, 같은 각도로 찍습니다.</li>
+        <li>차를 넘긴 때의 상태를 남겨 두는 사진입니다.</li>
+      </ul></div>
+    </details>
+
+    <details class="step" data-n="8">
+      <summary><b>완료 누르고 운임 받기</b><span>완료는 반드시 도착한 뒤에</span></summary>
+      <div class="in">
+        <div class="stop" style="margin-top:0"><b>도착 전에 완료를 누르지 마세요.</b> 완료 시간 뒤에 난 사고는 보험 처리가 되지 않습니다.</div>
+        <table>
+          <tr><td>현금·착불</td><td>기사님이 직접 받습니다.</td></tr>
+          <tr><td>후불</td><td>다음 날 충전 계좌로 들어옵니다.</td></tr>
+          <tr><td>즉후</td><td>완료하면 바로 들어옵니다.</td></tr>
+          <tr><td>완후</td><td>완료 10분 뒤에 들어옵니다.</td></tr>
+        </table>
+        <div class="stop">후불, 즉후, 완후 콜은 고객에게 돈을 받으면 안 됩니다.</div>
+      </div>
+    </details>
+  </div>
+</section>
+
 <section>
-  <h2><span class="n">⑦</span>자주 묻는 질문</h2>
+  <h2><span class="n">⑧</span>자주 묻는 질문</h2>
   <details><summary>어느 지역에서 일할 수 있나요?</summary><p>사무실은 대전이지만 탁송은 전국 어디서나 할 수 있습니다. 수도권·인천·수원은 기사가 많아 경쟁이 세고, 지방이 콜 잡기에 더 유리한 편입니다.</p></details>
   <details><summary>한 달에 얼마나 벌 수 있나요?</summary><p>사람마다 차이가 아주 큽니다. 적응하는 3~6개월 동안은 적게 버는 게 보통이고, 익숙해지면 대형·특수차로 넓혀 수입을 늘립니다. 처음부터 큰 돈을 기대하기보다 여유 자금을 두고 시작하시길 권합니다.</p></details>
   <details><summary>초보자도 바로 할 수 있나요?</summary><p>네. 승용차부터 시작해 감을 익히고, 숙련도에 따라 2.5톤·3.5톤·5톤처럼 큰 차로 단계를 올립니다. "탁송은 몸으로 배운다"고 할 만큼 해 보면서 익힙니다.</p></details>
@@ -132,7 +265,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:24px 16px 40px}
 </section>
 
 <section>
-  <h2><span class="n">⑧</span>상담·더 보기</h2>
+  <h2><span class="n">⑨</span>상담·더 보기</h2>
   <a class="cta call" href="tel:1666-5879">📞 상담 전화 1666-5879</a>
   <a class="cta kakao" href="https://pf.kakao.com/_RxhTuxj/chat">💬 카카오톡 채널로 물어보기</a>
   <a class="cta yt" href="https://www.youtube.com/@탁송">▶ 유튜브 차배달탁송 (입문 영상)</a>
@@ -142,5 +275,16 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:24px 16px 40px}
 
 </main>
 <footer>비누365 차배달탁송대리 · 전국 승용·대형·버스·화물·폐차 탁송, 대리운전</footer>
+<script>
+// 한 칸을 열면 다른 칸은 닫고, 누른 칸이 화면 밖으로 밀리지 않게 맞춘다
+const steps=[...document.querySelectorAll('#call-flow .step')];
+steps.forEach(d=>d.querySelector('summary').addEventListener('click',e=>{
+  e.preventDefault();
+  const y=d.getBoundingClientRect().top, open=!d.open;
+  steps.forEach(x=>x.open=false);
+  d.open=open;
+  window.scrollBy(0,d.getBoundingClientRect().top-y);
+}));
+</script>
 </body>
 </html>
