@@ -211,23 +211,45 @@ const Search = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, HINT = $('#aiQ').placeholder; let rec = null;
   const say = (a, b) => { const el = document.createElement('div'); el.className = 'aiMsg'; el.style.marginTop = '12px'; el.innerHTML = `<b>${a}</b><div class="s">${b}</div>`; log().append(el); el.scrollIntoView({ block: 'nearest' }); };
   const KEYMIC = '아래 자판에 있는 <b>마이크 그림</b>을 누르고 말해도 돼요. 말이 글자로 적히면 [검색]을 눌러 주세요.';
-  function hear(on) { $('#aiForm').classList.toggle('hear', on); $('#aiQ').placeholder = on ? '듣고 있어요…' : HINT; $('#aiMic').setAttribute('aria-label', on ? '그만 듣기' : '말로 찾기'); $('#aiMic').setAttribute('aria-pressed', on); }
-  function mic() {
-    if (rec) return rec.stop(); // 다시 누르면 그만 듣고 지금까지 들은 말로 찾음
+  function hear(on) { $('#aiForm').classList.toggle('hear', on); $('#aiQ').placeholder = on ? '마이크를 켜고 있어요…' : HINT; $('#aiMic').setAttribute('aria-label', on ? '그만 듣기' : '말로 찾기'); $('#aiMic').setAttribute('aria-pressed', on); }
+  // 허용을 매번 묻는 폰 대비: ① 허용을 저장해 주는 getUserMedia로 먼저 한 번 묻고 ② 그래도 음성 인식이
+  // 두 번 이어서 또 물으면(MICK가 2) 다음부터는 묻지 않는 자판 마이크로 안내한다
+  const MICK = 'chagyebu_micask', asked = () => { try { return +localStorage.getItem(MICK) || 0; } catch (e) { return 0; } }, setAsked = n => { try { localStorage.setItem(MICK, n); } catch (e) { } };
+  async function allow() {
+    if (!isAnd || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+    try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'granted') return true; } catch (e) { }
+    try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(x => x.stop()); return true; }
+    catch (e) { return e.name !== 'NotAllowedError'; }
+  }
+  const denied = () => say('마이크를 쓸 수 없게 되어 있어요', (isApp ? '폰 설정의 애플리케이션에서 <b>크롬</b>(아이폰은 사파리)을 찾아 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ' : '주소 옆 그림을 눌러 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ') + KEYMIC);
+  function keyMic() {
+    if (!log().querySelector('.keymic')) { say('자판의 마이크로 말해 주세요', '이 폰은 마이크 버튼을 쓸 때마다 허용을 다시 물어봐요. 자판에 있는 <b>마이크 그림</b>은 묻지 않아요. 말한 다음 [검색]을 눌러 주세요.<div class="chips"><button type="button" data-micback>마이크 버튼 다시 써 보기</button></div>'); log().lastElementChild.classList.add('keymic'); }
+    $('#aiQ').focus();
+  }
+  async function mic() {
+    if (rec) return rec.going ? rec.stop() : quiet(); // 다시 누르면 그만 듣고 지금까지 들은 말로 찾음
+    if (SR && asked() >= 2) return keyMic();
     if (!SR) { say('이 화면에서는 마이크 버튼을 쓸 수 없어요', KEYMIC); return $('#aiQ').focus(); }
-    const r = rec = new SR(); let heard = '', err = '';
+    const r = rec = new SR(); let heard = '', err = '', t0 = 0, blur = false, on = false; const onBlur = () => { blur = true; };
+    r.onstart = () => {
+      if (on || r !== rec) return; on = true; window.removeEventListener('blur', onBlur); $('#aiQ').placeholder = '듣고 있어요…';
+      if (isAnd) { const ms = Date.now() - t0; setAsked(ms > 2500 || blur && ms > 700 ? asked() + 1 : 0); } // 허용 창이 떴는지 어림
+    };
     r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 1;
     r.onresult = e => { if (r !== rec) return; heard = e.results[e.results.length - 1][0].transcript.trim(); $('#aiQ').value = heard; };
     r.onerror = e => { err = e.error; };
     r.onend = () => {
-      if (r !== rec) return; rec = null; hear(false);
+      window.removeEventListener('blur', onBlur); if (r !== rec) return; rec = null; hear(false);
       if (heard) return ask(heard);
-      if (err === 'not-allowed' || err === 'service-not-allowed') say('마이크를 쓸 수 없게 되어 있어요', (isApp ? '폰 설정의 애플리케이션에서 <b>크롬</b>(아이폰은 사파리)을 찾아 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ' : '주소 옆 그림을 눌러 <b>마이크</b>를 <b>허용</b>으로 바꿔 주세요. ') + KEYMIC);
+      if (err === 'not-allowed' || err === 'service-not-allowed') denied();
       else if (err === 'network') say('인터넷이 안 되어 말을 알아듣지 못했어요', '글자로 적으면 인터넷 없이도 찾을 수 있어요.');
       else if (err === 'audio-capture' || err === 'language-not-supported') say('마이크가 되지 않아요', KEYMIC);
       else if (err !== 'aborted') say('말소리를 듣지 못했어요', '마이크를 누르고 빨간색으로 바뀌면 말해 주세요.');
     };
     $('#aiQ').blur(); $('#aiQ').value = ''; hear(true);
+    const ok = await allow(); if (r !== rec) return;
+    if (!ok) { rec = null; hear(false); return denied(); }
+    t0 = Date.now(); r.going = true; window.addEventListener('blur', onBlur);
     try { r.start(); } catch (e) { rec = null; hear(false); say('마이크가 되지 않아요', KEYMIC); }
   }
   const quiet = () => { if (!rec) return; const r = rec; rec = null; hear(false); $('#aiQ').value = ''; try { r.abort(); } catch (e) { } };
@@ -238,8 +260,9 @@ const Search = (() => {
 
   // 첫 화면에서 마이크 그림을 누르면 열자마자 듣기 시작
   $('#aiBar').onclick = e => { const m = e.target.closest('.mc'); open(m); if (m) mic(); };
-  $('#aiForm').onsubmit = e => { e.preventDefault(); if (rec) return rec.stop(); const v = $('#aiQ').value; if (v.trim()) $('#aiQ').blur(); ask(v); };
+  $('#aiForm').onsubmit = e => { e.preventDefault(); if (rec) return rec.going ? rec.stop() : quiet(); const v = $('#aiQ').value; if (v.trim()) $('#aiQ').blur(); ask(v); };
   const tap = e => {
+    if (e.target.closest('[data-micback]')) { setAsked(0); log().querySelector('.keymic').remove(); return mic(); }
     const c = e.target.closest('[data-q]'); if (c) return ask(c.dataset.q);
     if (e.target.closest('[data-more]')) { const el = e.target.closest('.aiMsg'); if (el !== lastEl) return toast('다시 검색하면 더 볼 수 있어요'); shown += 20; el.innerHTML = answer(lastQ); return; }
     const it = e.target.closest('[data-id]'); if (!it) return;
