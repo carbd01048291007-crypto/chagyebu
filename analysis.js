@@ -97,5 +97,5 @@ const Analysis = (() => {
     box.innerHTML = h + '<div class="note" style="padding:2px 4px 8px">남는 돈은 운행료에서 수수료와 복귀 교통비를 뺀 금액이에요. 내 폰에 있는 기록으로만 계산하고, 어디에도 보내지 않아요.</div>';
   }
   $('#anaSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; $$('#anaSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
-  return { draw, compute, area };
+  return { draw, compute, area, left, METRO, CITIES };
 })();
