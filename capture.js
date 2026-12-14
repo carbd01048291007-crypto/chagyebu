@@ -132,6 +132,13 @@ const Capture = (() => {
       const b = 1150 / (c.w * sc), p = dark ? 2 : 5, fit = v => Math.min(3, Math.max(0.6, v));
       return c.lines = await best(w, img, [(c.x + p) * sc, (c.y + p) * sc, (c.w - p * 2) * sc, (c.h - p * 2) * sc], [fit(b), fit(b * 0.75), fit(b * 1.4)], dark, 1, 6);
     };
+    // 한 줄이 두 줄로 갈라지거나 첫 글자가 깨졌으면 다른 방식(한 덩어리 글)으로 다시 읽음
+    read.again = async (c, ls) => {
+      const odd = ls.some((l, i) => /^[|ㅣ!]\S*[가-힣]/.test(l.t) && !/^.\)/.test(l.t) || ls.some((o, j) => j > i && Math.min(l.y1, o.y1) - Math.max(l.y, o.y) > (Math.min(l.y1 - l.y, o.y1 - o.y)) * 0.5));
+      if (!c || dark || !odd) return ls;
+      const p = 5, b = 1150 / (c.w * sc), L = await best(w, img, [(c.x + p) * sc, (c.y + p) * sc, (c.w - p * 2) * sc, (c.h - p * 2) * sc], [b, b * 0.75].map(v => Math.min(3, Math.max(0.6, v))), false, 1, 4);
+      const ko = a => (join(a).match(/[가-힣]/g) || []).length; return L.length && ko(L) >= ko(ls) * 0.6 && !/^[|ㅣ!]\S*[가-힣]/.test(L[0].t) ? c.lines = L : ls;
+    };
     const c0 = cells[0]; let cardL = Math.max(0, c0.x - c0.w * 0.42);
     const ys = []; cells.forEach(c => { for (let y = c.y + 2; y < c.y + c.h; y += 4) ys.push(y); });
     for (let x = c0.x - 12; x > cardL; x--) if (ys.filter(y => px[y * W + x] > 75).length > ys.length * 0.85) { cardL = x + 3; break; } /* 접는 폰: 카드 바깥 바탕색 */
@@ -176,7 +183,13 @@ const Capture = (() => {
       pre.fare = 0;
       for (const c of cells) { if (c.h > cells[0].w * 0.25) continue; const t = join(await read(c)); if (/^\s*\d[\d,. ]*\s*원/.test(t) && !bad(won(t))) { pre.fare = won(t); B.fare = c; break; } }
     }
-    const L1 = await read(B.from), L2 = await read(B.to);
+    if (!pre.fare && pre.app === '아이드라이버') { // 특이사항이 길어서 콜카드 위쪽만 캡처된 화면: 요금 칸이 아래에 있음
+      const all = []; for (const c of cells) all.push(join(await read(c))); const t = all.join('\n'), m = t.match(/(?:후불|현금|선불)\s*[:;]?\s*(\d[\d,. ]{3,})/), v = m ? won(m[1]) : 0;
+      pre.partial = true; if (!bad(v)) pre.fare = v; pre.kind = '탁송'; pre.from = ''; pre.to = '';
+      pre.note = '콜카드 <b>위쪽만</b> 캡처된 것 같아요. 아래로 내려서 <b>출발지·도착지·요금</b>이 보이게 캡처한 화면을 고르면 다 채워져요. 이미 넣은 콜이면 ✕로 닫으세요.';
+      pre._raw = all; return pre;
+    }
+    const L1 = await read.again(B.from, await read(B.from)), L2 = await read.again(B.to, await read(B.to));
     const clean = ls => join(ls.filter(l => l.c >= 50 && /[가-힣]{2}|\d{2}/.test(l.t)).map(l => ({ t: junk(l.t) })));
     const j1 = clean(L1), ko2 = t => /[가-힣]{2}/.test(t || '') ? t : '';
     if (pre.app === '콜마너') {
@@ -303,8 +316,9 @@ const Capture = (() => {
     const white = findCells(mn, W, H, v => v > 140), black = findCells(px, W, H, v => v < 20);
     const area = cs => cs ? cs.reduce((s, c) => s + c.h, 0) / H : 0;
     if (white && white.length >= 3 && area(white) > 0.25) pre = await rowsTable(w, img, sc, white, false, orange, 0.06, px, W);
-    if ((!pre || !pre.fare) && black && black.length >= 6 && area(black) > 0.3) pre = await rowsTable(w, img, sc, black, true, 0, 0, px, W) || pre;
-    let ft; if (!pre || !pre.fare) { const f = await freeForm(w, img); ft = f._text; if (f.app) pre = f; else if (!pre || !pre.fare) pre = null; }
+    const part = pre && pre.partial;
+    if (!part && (!pre || !pre.fare) && black && black.length >= 6 && area(black) > 0.3) pre = await rowsTable(w, img, sc, black, true, 0, 0, px, W) || pre;
+    let ft; if (!part && (!pre || !pre.fare)) { const f = await freeForm(w, img); ft = f._text; if (f.app) pre = f; else if (!pre || !pre.fare) pre = null; }
     if (pre && !pre.fare && pre.net) { // 화면에 '실수익'만 있으면 수수료율로 원래 요금을 되돌려 계산
       const rate = rateOf(pre.app) / 100; pre.fare = Math.round(pre.net / (1 - rate) / 100) * 100; pre.fee = pre.fare - pre.net;
       pre.note = `화면에는 실수익 ${pre.net.toLocaleString()}원만 나와서, 수수료 ${rateOf(pre.app)}%로 원래 요금을 계산했어요.`;
