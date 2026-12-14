@@ -166,6 +166,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
         <div><div class="l"><i style="background:#ff9fae"></i>경비</div><div class="v" id="kExp">0</div><div class="s" id="kExpP"></div></div>
       </div>
     </div>
+    <div class="card hide" id="bakCard"><h3>백업할 때가 됐어요</h3><div class="note" style="font-size:16px"></div><button class="btn" id="bkSend">카톡으로 보내 두기</button><button class="btn gray" id="bkSave">이 폰에 저장</button><button class="btn gray" id="bkLater">3일 뒤에 다시 알려 주기</button></div>
     <div class="card" id="kindBox"><div class="kinds" id="kindTbl"></div><details class="why"><summary><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>어떻게 계산했나요?</summary>운행료에서 수수료, 교통비, 도로비를 뺀 돈이에요. 식비, 주유, 보험료는 대리와 탁송으로 나눌 수 없어서 위의 순수익에서만 빼요.</details></div>
     <div class="card"><h3 class="hh"><span id="listTitle">기록</span><small id="listHint"></small></h3><div id="periodList"></div></div>
     <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
@@ -211,6 +212,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
       <label>보험료 나이대 빠른 입력 (가운데 값)</label>
       <div class="chips" id="insChips"></div>
       <div id="setFixed"></div><button class="btn gray" id="addFixed">+ 고정 경비 추가</button>
+      <div id="fxPast" class="hide"><div class="note" style="margin-top:10px">바꾼 금액은 이번 달부터 빠져요. 지난달까지는 전에 쓰던 금액 그대로예요.</div><button class="btn gray" id="fxAll">지난달들도 이 금액으로</button></div>
       <label>고정 경비 적용 시작 달</label><input id="setStart" type="month"></div>
     <div class="card"><h3>하루 기준</h3><label>하루 시작 시각 (이 시각 전 운행은 전날 수입으로)</label>
       <select id="setDayStart"></select></div>
@@ -227,10 +229,11 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
     <div class="card"><h3>백업 · 엑셀</h3>
       <div class="note">기록은 이 휴대폰 안에만 저장돼요. 폰을 바꾸거나 브라우저 기록을 지우기 전에 꼭 백업 파일을 저장하세요.</div>
       <button class="btn" id="csvBtn">엑셀로 내보내기 (CSV)</button>
+      <div class="note" id="bakNote" style="margin-top:10px"></div>
       <button class="btn gray" id="bakBtn">백업 파일 저장</button>
       <button class="btn gray" id="resBtn">백업 파일 불러오기</button>
       <button class="btn gray" id="mvCopy">기록 복사하기 (다른 차계부로 옮길 때)</button>
-      <button class="btn gray" id="mvBtn">복사한 기록 가져오기</button><input type="file" id="resFile" accept=".json,application/json" class="hide">
+      <button class="btn gray" id="mvBtn">복사한 기록 가져오기</button><input type="file" id="resFile" accept=".json,.txt,application/json,text/plain" class="hide">
       <button class="btn red" id="wipeBtn">기록 전부 지우기</button></div>
     <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
     <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>사용법 다시 보기</button></div>
@@ -319,7 +322,7 @@ const DEFAULT = () => ({
   trips: [], expenses: [],
   settings: {
     apps: [['로지', 20], ['아이드라이버', 20], ['콜마너', 20], ['콜마트', 20], ['슈퍼드라이버', 20], ['카카오대리', 20], ['티맵대리', 20], ['콜라인', 20], ['기타', 0]].map(([name, rate]) => ({ name, rate })),
-    fixed: [{ name: '보험료', amt: 225000 }, { name: '프로그램 3종 (개당 1.5만)', amt: 45000 }],
+    fixed: [], fixedOld: [],
     startMonth: ymd(new Date()).slice(0, 7),
     dayStart: 8,
     daeri: { base: 15000, baseKm: 5, perKm: 1000, round: 1000, night: 20, weekend: 10, nightFrom: 0, nightTo: 5 },
@@ -333,6 +336,8 @@ DB.settings = Object.assign(DEFAULT().settings, DB.settings || {});
 // 새로 추가된 앱은 기존 사용자 목록에도 넣기 ('기타' 앞에)
 // 하루 시작 기본값이 6시 → 8시로 바뀜: 예전 기본값(6시)을 쓰던 폰만 한 번 옮김
 if (!DB.settings.day8) { if (DB.settings.dayStart === 6) DB.settings.dayStart = 8; DB.settings.day8 = true; }
+// 처음부터 들어 있던 보험료·프로그램비: 아직 기록이 없는 폰에서만 한 번 비움 (안 넣은 돈이 손해로 보이지 않게)
+if (!DB.settings.fx0) { if (!DB.trips.length && !DB.expenses.length && DB.settings.fixed.map(f => f.name + f.amt).join() === '보험료225000,프로그램 3종 (개당 1.5만)45000') DB.settings.fixed = []; DB.settings.fx0 = true; }
 DB.settings.addedApps = DB.settings.addedApps || [];
 ['카카오대리', '티맵대리', '콜라인'].forEach(n => {
   if (DB.settings.addedApps.includes(n)) return;
@@ -354,7 +359,14 @@ function workDay(dt) {
 }
 const workToday = () => new Date(workDay(new Date()) + 'T12:00'); // 하루 시작 시각 전이면 아직 '어제'
 const appRate = name => (DB.settings.apps.find(a => a.name === name) || { rate: 0 }).rate;
-const fixedTotal = () => DB.settings.fixed.reduce((s, f) => s + (+f.amt || 0), 0);
+const sumFixed = L => L.reduce((s, f) => s + (+f.amt || 0), 0);
+const fixedTotal = () => sumFixed(DB.settings.fixed);
+// 고정 경비를 바꾸면 지난달까지는 바꾸기 전 금액을 씀. fixedOld = [{ to: '2026-11', fixed: [...] }] (to 달까지 쓰던 금액)
+const fixedAt = mk => (DB.settings.fixedOld.filter(o => o.to >= mk).sort((a, b) => a.to < b.to ? -1 : 1)[0] || DB.settings).fixed;
+function keepFixed() { // 고치기 바로 전에 부름
+  const S = DB.settings, n = new Date(), prev = ymd(new Date(n.getFullYear(), n.getMonth(), 0)).slice(0, 7);
+  if (S.startMonth <= prev && !S.fixedOld.some(o => o.to >= prev)) S.fixedOld.push({ to: prev, fixed: S.fixed.map(f => ({ ...f })) });
+}
 const daysIn = (y, m) => new Date(y, m, 0).getDate();
 
 // ---------- 정산 계산 ----------
@@ -367,7 +379,7 @@ function range() {
 }
 // 기간에 들어가는 고정 경비 (오늘 이후·시작 달 이전은 안 셈)
 function fixedFor(kind, y, m, d) {
-  const F = fixedTotal(), start = DB.settings.startMonth, now = new Date(), nowM = ymd(now).slice(0, 7);
+  const F = sumFixed(fixedAt(`${y}-${pad(m || 1)}`)), start = DB.settings.startMonth, now = new Date(), nowM = ymd(now).slice(0, 7);
   const ok = mk => mk >= start && mk <= nowM;
   if (kind === 'day') { const mk = `${y}-${pad(m)}`; if (!ok(mk) || ymd(new Date(y, m - 1, d)) > ymd(now)) return 0; return F / daysIn(y, m); }
   // 이번 달은 오늘까지 지난 날만큼만 (하루 몫 × 날짜 수)
@@ -422,7 +434,9 @@ function render() {
   let rows = ck.map(k => `<tr><td>${k}</td><td class="neg">${won(S.byCat[k])}</td><td>${pct(S.byCat[k], S.fare).toFixed(1)}%</td></tr>`).join('');
   if (S.fixed) rows += `<tr><td>고정 경비${mode === 'day' ? ' (하루 몫)' : ''}</td><td class="neg">${won(S.fixed)}</td><td>${pct(S.fixed, S.fare).toFixed(1)}%</td></tr>`;
   $('#expTbl').innerHTML = rows ? `<table><tr><th>항목</th><th>금액</th><th>운행료 대비</th></tr>${rows}<tr><td><b>합계</b></td><td class="neg"><b>${won(S.exp)}</b></td><td><b>${pct(S.exp, S.fare).toFixed(1)}%</b></td></tr></table>` : '<div class="empty">경비 기록이 없어요</div>';
-  $('#fixedNote').textContent = S.fixed ? `고정 경비: ${DB.settings.fixed.map(f => `${f.name} ${won(f.amt)}`).join(', ')} (한 달 ${won(fixedTotal())}원, 이번 달은 오늘까지 날짜만큼만 빼요)` : '';
+  const FX = fixedAt(`${y}-${pad(m)}`).filter(f => +f.amt);
+  $('#fixedNote').textContent = S.fixed ? (mode === 'year' ? '고정 경비는 달마다 그 달에 쓰던 금액을 더했어요. 이번 달은 오늘까지 날짜만큼만 빼요.' : `고정 경비: ${FX.map(f => `${f.name} ${won(f.amt)}`).join(', ')} (한 달 ${won(sumFixed(FX))}원, 이번 달은 오늘까지 날짜만큼만 빼요)`) : !fixedTotal() && S.trips.length ? '보험료와 프로그램비를 설정에 넣으면 매일 나눠서 빠져요.' : '';
+  bakCard();
 
   // 아래 목록
   if (mode === 'day') {
@@ -470,7 +484,13 @@ function showTab(t) {
 
 // ---------- 시트 공통 ----------
 const openSheet = id => $(id).classList.add('show');
-$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) { s.classList.remove('show'); if (s.id === 'tripSheet') capQueue = []; } }));
+$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) { s.classList.remove('show'); if (s.id === 'tripSheet') closeTrip(); } }));
+// 운행 창을 ✕로 닫음: 읽던 캡처는 버리고, 남은 캡처가 있으면 이어서 읽을지 물어봄
+function closeTrip() {
+  ocrRun++;
+  if (!capQueue.length) return;
+  if (confirm(`이 캡처는 저장하지 않았어요. 남은 캡처 ${capQueue.length}장을 이어서 읽을까요?`)) nextCapture(); else capQueue = [];
+}
 function chips(el, list, val, onPick) {
   el.innerHTML = list.map(n => `<button type="button" class="${n === val ? 'on' : ''}">${n}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; [...el.children].forEach(x => x.classList.toggle('on', x === b)); onPick(b.textContent); };
@@ -481,15 +501,17 @@ $$('.quick').forEach(q => q.onclick = e => {
 });
 
 // ---------- 운행 입력 ----------
-let T = null, feeTouched = false;
+let T = null, feeTouched = false, ocrRun = 0; // ocrRun: 창을 닫거나 새로 열면 올라감 → 읽던 캡처 결과는 버림
 function openTrip(t, pre) {
+  ocrRun++;
   T = t ? { ...t } : Object.assign({ id: null, kind: DB.settings.lastKind, app: DB.settings.lastApp, fare: '', fee: '', move: '', moveType: '대중교통', t: localDT(new Date()), from: '', to: '', memo: '' }, pre || {});
   feeTouched = !!t || (pre && pre.fee != null && pre.fee !== '');
   $('#tripTitle').textContent = t ? '운행 기록 고치기' : '운행 기록';
   $('#tDel').classList.toggle('hide', !t);
   $$('#tKind button').forEach(b => b.classList.toggle('on', b.dataset.k === T.kind));
-  if (!DB.settings.apps.some(a => a.name === T.app)) T.app = DB.settings.apps[0].name;
-  chips($('#tApps'), DB.settings.apps.map(a => a.name), T.app, v => { T.app = v; feeTouched = false; tripCalc(); });
+  const names = DB.settings.apps.map(a => a.name), gone = t && t.app && !names.includes(t.app) ? t.app : null; // 설정에서 지우거나 이름을 바꾼 앱의 옛 기록
+  if (gone) names.unshift(gone); else if (!names.includes(T.app)) T.app = names[0];
+  chips($('#tApps'), names, T.app, v => { T.app = v; feeTouched = v === gone; if (feeTouched) $('#tFee').value = t.fee; tripCalc(); });
   $('#tFare').value = T.fare; $('#tFee').value = T.fee; $('#tMove').value = T.move || ''; $('#tToll').value = T.toll || ''; $('#tMoveType').value = T.moveType || '대중교통';
   $('#tTime').value = T.t; $('#tFrom').value = T.from || ''; $('#tTo').value = T.to || ''; $('#tMemo').value = T.memo || '';
   if (!pre || !pre._ocr) $('#ocrBox').classList.add('hide');
@@ -519,7 +541,7 @@ $('#tSave').onclick = () => {
   if (!T.id && rec.order && DB.trips.some(x => x.order === rec.order) && !confirm(`오더 ${rec.order}는 이미 저장했어요. 그래도 한 번 더 저장할까요?`)) return;
   const i = DB.trips.findIndex(x => x.id === rec.id); if (i >= 0) DB.trips[i] = rec; else DB.trips.push(rec);
   DB.settings.lastKind = rec.kind; DB.settings.lastApp = rec.app; save();
-  $('#tripSheet').classList.remove('show'); cur = new Date(workDay(rec.t) + 'T12:00'); showTab('home'); toast('저장했어요');
+  ocrRun++; $('#tripSheet').classList.remove('show'); cur = new Date(workDay(rec.t) + 'T12:00'); showTab('home'); toast('저장했어요');
   if (capQueue.length) setTimeout(nextCapture, 400);
 };
 $('#tDel').onclick = () => { if (!confirm('이 운행 기록을 지울까요?')) return; DB.trips = DB.trips.filter(x => x.id !== T.id); save(); $('#tripSheet').classList.remove('show'); render(); toast('지웠어요'); };
@@ -567,12 +589,27 @@ function loadTess() {
   if (window.Tesseract) return Promise.resolve();
   return tessLoading = tessLoading || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = ok; s.onerror = () => no(new Error('인터넷 연결을 확인해 주세요')); document.head.appendChild(s); });
 }
+// 읽는 동안 손으로 넣은 칸은 그대로 둠
+function keepTyped(pre, was) {
+  let n = 0; const put = (k, v) => { pre[k] = v; n++; };
+  if (feeTouched && $('#tFee').value) put('fee', $('#tFee').value);
+  if ($('#tFare').value) { put('fare', $('#tFare').value); if (!feeTouched) delete pre.fee; }
+  for (const [k, q] of [['move', '#tMove'], ['toll', '#tToll'], ['from', '#tFrom'], ['to', '#tTo'], ['memo', '#tMemo']]) if ($(q).value.trim()) put(k, $(q).value);
+  if ($('#tMoveType').value !== was.moveType) put('moveType', $('#tMoveType').value);
+  if ($('#tTime').value !== was.t) put('t', $('#tTime').value);
+  if (T.kind !== was.kind) put('kind', T.kind);
+  if (T.app !== was.app) put('app', T.app);
+  return n;
+}
+let ocrBusy = Promise.resolve();
 async function readImage(blob, when, left = 0) {
   openTrip(null, { _ocr: true });
+  const my = ocrRun, was = { ...T }, prev = ocrBusy; let free; ocrBusy = new Promise(r => free = r);
   const more = left ? `<br>📚 남은 캡처 ${left}장 — 저장하면 다음 장을 읽어요.` : '';
   const box = $('#ocrBox'); box.classList.remove('hide');
   box.innerHTML = '캡처에서 글자를 읽는 중이에요… (처음 한 번은 20~40초 걸려요)';
   try {
+    await prev; if (my !== ocrRun) return; // 앞 캡처를 다 읽은 다음 시작
     await loadTess();
     // 앱 화면은 글자가 띄엄띄엄 있어서 '흩어진 글자' 모드(11)가 가장 잘 읽음, 못 읽으면 자동(3)으로 한 번 더
     ocrWorker = ocrWorker || await Tesseract.createWorker('kor+eng');
@@ -594,14 +631,17 @@ async function readImage(blob, when, left = 0) {
       if (pre.fare) break;
     }
     if (pre.car || pre.order || pre.km) pre.memo = [pre.car, pre.km && pre.km + 'km', pre.order && '오더 ' + pre.order].filter(Boolean).join(' · ');
-    const dup = pre.order && DB.trips.find(t => t.order === pre.order);
+    if (my !== ocrRun) return;
+    const dup = pre.order && DB.trips.find(t => t.order === pre.order), read = pre.fare, kept = keepTyped(pre, was);
     openTrip(null, pre);
     box.classList.remove('hide');
-    box.innerHTML = (pre.fare ? `✅ 캡처에서 <b>${won(pre.fare)}원</b>${pre.app ? ` · ${pre.app}` : ''}을(를) 읽었어요. 맞는지 확인하고 <b>저장</b>을 누르세요.` : '⚠️ 금액을 못 읽었어요. 직접 넣어 주세요.')
+    box.innerHTML = (read ? `✅ 캡처에서 <b>${won(read)}원</b>${pre.app ? ` · ${pre.app}` : ''}을(를) 읽었어요. 맞는지 확인하고 <b>저장</b>을 누르세요.` : '⚠️ 금액을 못 읽었어요. 직접 넣어 주세요.')
+      + (kept ? '<br>✋ 직접 넣으신 칸은 그대로 뒀어요.' : '')
       + (pre.note ? `<br>💡 ${pre.note}` : '')
       + (card && (!pre.from || !pre.to) ? `<br>✏️ ${[!pre.from && '출발지', !pre.to && '도착지'].filter(Boolean).join('·')}는 화면에 안 보이거나 흐려서 비워 뒀어요. 직접 넣어 주세요.` : '')
       + (dup ? `<br><b style="color:var(--red)">⚠️ 이 오더(${pre.order})는 ${workDay(dup.t).slice(5).replace('-', '/')}에 이미 저장했어요. 같은 운행이면 ✕로 닫으세요.</b>` : '') + more;
-  } catch (err) { box.innerHTML = '⚠️ 글자를 못 읽었어요: ' + err.message + ' — 직접 넣어 주세요.'; }
+  } catch (err) { if (my === ocrRun) box.innerHTML = '⚠️ 글자를 못 읽었어요: ' + err.message + ' — 직접 넣어 주세요.'; }
+  finally { free(); }
 }
 $('#fabCap').onclick = () => $('#capFile').click();
 // 여러 장 고르면 한 장씩 차례로 읽고, 저장하면 다음 장으로
@@ -698,10 +738,12 @@ function fillSettings() {
   $('#setApps').innerHTML = S.apps.map((a, i) => `<div class="row" style="align-items:center;margin-top:8px"><input data-ai="${i}" data-f="name" value="${a.name}" style="flex:2"><input data-ai="${i}" data-f="rate" type="number" inputmode="decimal" value="${a.rate}" style="flex:1"><span style="flex:0 0 18px">%</span><button class="btn small red" data-adel="${i}" style="flex:0 0 auto">✕</button></div>`).join('');
   $('#setFixed').innerHTML = S.fixed.map((f, i) => `<div class="row" style="align-items:center;margin-top:8px"><input data-fi="${i}" data-f="name" value="${f.name}" style="flex:2"><input data-fi="${i}" data-f="amt" type="number" inputmode="numeric" value="${f.amt}" style="flex:1.3"><button class="btn small red" data-fdel="${i}" style="flex:0 0 auto">✕</button></div>`).join('') + `<div class="line" style="margin-top:8px"><span>한 달 고정 경비 합계</span><b>${won(fixedTotal())}원</b></div>`;
   chips($('#insChips'), INS.map(x => x[0]), null, v => {
-    const amt = INS.find(x => x[0] === v)[1]; let f = S.fixed.find(x => x.name.startsWith('보험료'));
+    keepFixed(); const amt = INS.find(x => x[0] === v)[1]; let f = S.fixed.find(x => x.name.startsWith('보험료'));
     if (!f) S.fixed.unshift(f = { name: '보험료', amt }); f.amt = amt; save(); fillSettings(); toast(`보험료 ${won(amt)}원으로 넣었어요 (실제 금액으로 고치세요)`);
   });
   $('#setStart').value = S.startMonth;
+  $('#fxPast').classList.toggle('hide', !S.fixedOld.some(o => o.to >= S.startMonth));
+  $('#bakNote').textContent = S.bakAt ? `마지막 백업: ${S.bakAt.slice(5).replace('-', '월 ')}일` : '아직 백업한 적이 없어요.';
   $('#setDayStart').innerHTML = Array.from({ length: 13 }, (_, h) => `<option value="${h}" ${h === S.dayStart ? 'selected' : ''}>${h === 0 ? '자정(0시) — 날짜 그대로' : `${h < 6 ? '새벽' : h < 12 ? '아침' : '낮'} ${h}시`}</option>`).join('');
   ['base', 'baseKm', 'perKm', 'round', 'night', 'weekend', 'nightFrom', 'nightTo'].forEach(k => $('#d_' + k).value = S.daeri[k]);
   ['base', 'baseKm', 'perKm', 'round'].forEach(k => $('#t_' + k).value = S.taksong[k]);
@@ -709,7 +751,7 @@ function fillSettings() {
 $('#tab-set').addEventListener('change', e => {
   const t = e.target, S = DB.settings;
   if (t.dataset.ai != null) { const a = S.apps[+t.dataset.ai]; a[t.dataset.f] = t.dataset.f === 'rate' ? +t.value || 0 : t.value.trim() || a.name; }
-  else if (t.dataset.fi != null) { const f = S.fixed[+t.dataset.fi]; f[t.dataset.f] = t.dataset.f === 'amt' ? +t.value || 0 : t.value.trim(); }
+  else if (t.dataset.fi != null) { keepFixed(); const f = S.fixed[+t.dataset.fi]; f[t.dataset.f] = t.dataset.f === 'amt' ? +t.value || 0 : t.value.trim(); }
   else if (t.id === 'setStart') S.startMonth = t.value || S.startMonth;
   else if (t.id === 'setDayStart') S.dayStart = +t.value;
   else if (t.id.startsWith('d_')) S.daeri[t.id.slice(2)] = +t.value || 0;
@@ -720,10 +762,11 @@ $('#tab-set').addEventListener('change', e => {
 $('#tab-set').addEventListener('click', e => {
   const t = e.target, S = DB.settings;
   if (t.dataset.adel != null) { if (S.apps.length <= 1) return; S.apps.splice(+t.dataset.adel, 1); save(); fillSettings(); }
-  if (t.dataset.fdel != null) { S.fixed.splice(+t.dataset.fdel, 1); save(); fillSettings(); }
+  if (t.dataset.fdel != null) { keepFixed(); S.fixed.splice(+t.dataset.fdel, 1); save(); fillSettings(); }
 });
 $('#addApp').onclick = () => { DB.settings.apps.push({ name: '새 앱', rate: 20 }); save(); fillSettings(); };
-$('#addFixed').onclick = () => { DB.settings.fixed.push({ name: '통신비', amt: 0 }); save(); fillSettings(); };
+$('#fxAll').onclick = () => { if (!confirm(`지난달들도 지금 금액(한 달 ${won(fixedTotal())}원)으로 다시 계산할까요?`)) return; DB.settings.fixedOld = []; save(); fillSettings(); toast('지난달들도 바꿨어요'); };
+$('#addFixed').onclick = () => { keepFixed(); DB.settings.fixed.push({ name: DB.settings.fixed.some(f => f.name.startsWith('프로그램')) ? '통신비' : '프로그램비', amt: 0 }); save(); fillSettings(); };
 
 function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 $('#csvBtn').onclick = () => {
@@ -733,7 +776,29 @@ $('#csvBtn').onclick = () => {
   DB.expenses.slice().sort((a, b) => a.d < b.d ? -1 : 1).forEach(e => rows.push([e.d, '', '경비', e.cat, '', 0, 0, 0, 0, e.amt, -e.amt, '', '', e.memo]));
   download(`차계부_${ymd(new Date())}.csv`, '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
 };
-$('#bakBtn').onclick = () => download(`차계부_백업_${ymd(new Date())}.json`, JSON.stringify(DB), 'application/json');
+// ---------- 백업과 백업 알림 ----------
+const BAK_DAYS = 7;
+const bakSize = () => JSON.stringify([DB.trips, DB.expenses]).length; // 백업한 뒤 기록이 바뀌었는지
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+function bakDue() {
+  const S = DB.settings, n = DB.trips.length + DB.expenses.length;
+  if (window.TUT_ON || !n || (S.bakLater && ymd(new Date()) < S.bakLater)) return false;
+  if (S.bakAt) return S.bakAt <= daysAgo(BAK_DAYS) && S.bakSize !== bakSize();
+  return n >= 10 || [...DB.trips.map(t => t.t), ...DB.expenses.map(e => e.d)].some(d => d.slice(0, 10) <= daysAgo(BAK_DAYS));
+}
+const bakFile = ext => new File([JSON.stringify(DB)], `차계부_백업_${ymd(new Date())}.${ext}`, { type: 'text/plain' });
+function bakCard() {
+  const on = bakDue(); $('#bakCard').classList.toggle('hide', !on); if (!on) return;
+  const S = DB.settings, send = !!(navigator.canShare && navigator.canShare({ files: [bakFile('txt')] }));
+  $('#bakCard .note').innerHTML = `${S.bakAt ? '마지막 백업 뒤로 일주일이 지났어요.' : `기록 <b>${DB.trips.length + DB.expenses.length}건</b>이 이 폰 안에만 있어요.`} 폰을 잃어버리거나 차계부를 지우면 되살릴 수 없어요.${send ? '<br>카톡에서 <b>나</b>에게 보내 두면 안전해요.' : ''}`;
+  $('#bkSend').classList.toggle('hide', !send); $('#bkSave').classList.toggle('gray', send);
+}
+function bakDone() { const S = DB.settings; S.bakAt = ymd(new Date()); S.bakSize = bakSize(); delete S.bakLater; save(); bakCard(); if (!$('#tab-set').classList.contains('hide')) fillSettings(); toast('백업했어요'); }
+// 앱에서는 저장 창에서 [저장]을 눌렀을 때 앱이 bakDone을 부름
+function bakSave() { download(`차계부_백업_${ymd(new Date())}.json`, JSON.stringify(DB), 'application/json'); if (!window.NAT) bakDone(); }
+$('#bakBtn').onclick = $('#bkSave').onclick = bakSave;
+$('#bkSend').onclick = async () => { try { await navigator.share({ files: [bakFile('txt')] }); bakDone(); } catch (e) { if (e.name !== 'AbortError') bakSave(); } };
+$('#bkLater').onclick = () => { DB.settings.bakLater = daysAgo(-3); save(); bakCard(); };
 $('#resBtn').onclick = () => $('#resFile').click();
 $('#resFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
