@@ -52,6 +52,11 @@ const Move = (() => {
   };
   $('#mvSheet').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (b) ACT[b.dataset.mv](); });
   $('#mvBtn').onclick = receive;
+  $('#mvCopy').onclick = async () => {
+    if (!cnt()) return toast('복사할 기록이 없어요');
+    $('#mvTitle').textContent = '기록 복사하기'; openSheet('#mvSheet');
+    body().innerHTML = await copy(TAG + JSON.stringify(DB)) ? say(`운행 <b>${DB.trips.length}건</b>, 경비 <b>${DB.expenses.length}건</b>을 복사했어요.<br>이제 옮길 차계부를 열고 <b>[복사한 기록 가져오기]</b>를 눌러 주세요.<br>그 전에 다른 글을 복사하면 안 돼요.`, btn('done', '확인')) : say('기록을 복사하지 못했어요. <b>[백업 파일 저장]</b>을 써 주세요.', btn('done', '확인'));
+  };
   if (location.search.includes('move=1')) { history.replaceState(null, '', location.pathname); if (!inApp) receive(); }
   return { open, take };
 })();
