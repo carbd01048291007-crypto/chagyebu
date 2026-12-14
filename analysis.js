@@ -1,5 +1,5 @@
 /* 내 운행 분석 — 폰에 있는 기록만으로 계산한다. 어디에도 보내지 않는다.
-   남는 돈 = 운행료 − 수수료 − 복귀 교통비 (식비·보험료 등은 콜마다 나눌 수 없어서 빼지 않음) */
+   남는 돈 = 운행료 − 수수료 − 교통비 − 도로비 (식비·보험료 등은 콜마다 나눌 수 없어서 빼지 않음) */
 const Analysis = (() => {
   const css = document.createElement('style');
   css.textContent = `
@@ -37,7 +37,7 @@ const Analysis = (() => {
     return { city: city || part, spot: [city, part].filter(Boolean).join(' ') };
   }
 
-  const left = t => t.fare - t.fee - (t.move || 0), sum = L => L.reduce((s, t) => s + left(t), 0);
+  const left = t => t.fare - t.fee - tripCost(t), sum = L => L.reduce((s, t) => s + left(t), 0);
   const hour = t => +t.t.slice(11, 13);
   const BINS = [[6, '아침 6~9시'], [9, '오전 9~12시'], [12, '낮 12~3시'], [15, '오후 3~6시'], [18, '저녁 6~9시'], [21, '밤 9~12시'], [0, '밤 12~3시'], [3, '새벽 3~6시']];
   const binOf = t => BINS.find(b => b[0] === Math.floor(hour(t) / 3) * 3)[1];
@@ -94,7 +94,7 @@ const Analysis = (() => {
     h += card('시간대별 1콜 평균', bars(R.hours, '콜'), `기록에 적힌 시각으로 나눴어요.${few(R.hours)}`);
     h += card('요일별 하루 평균', bars(R.week, '일'), `그 요일에 일한 날만 세었어요.${few(R.week)}`);
     h += card(R.lv === 'spot' ? '콜을 많이 잡은 동네' : '콜을 많이 잡은 시·군', R.places.length ? bars(R.places.slice(0, 7), '콜') : '<div class="empty">출발지를 넣은 기록이 없어요</div>', `콜이 많은 순서예요. 금액은 1콜에 남는 돈이에요.${R.lv === 'city' ? ' <b>대리</b>를 고르면 동네까지 나와요.' : ''}${R.noAddr ? ` 출발지를 모르는 ${R.noAddr}콜은 뺐어요.` : ''}`);
-    box.innerHTML = h + '<div class="note" style="padding:2px 4px 8px">남는 돈은 운행료에서 수수료와 복귀 교통비를 뺀 금액이에요. 내 폰에 있는 기록으로만 계산하고, 어디에도 보내지 않아요.</div>';
+    box.innerHTML = h + '<div class="note" style="padding:2px 4px 8px">남는 돈은 운행료에서 수수료, 교통비, 도로비를 뺀 금액이에요. 내 폰에 있는 기록으로만 계산하고, 어디에도 보내지 않아요.</div>';
   }
   $('#anaSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; $$('#anaSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
   return { draw, compute, area, left, METRO, CITIES };

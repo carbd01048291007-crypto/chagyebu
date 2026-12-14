@@ -1,4 +1,4 @@
-/* AI 콜 찾기 — "청주에서 인천"처럼 말하듯 적으면 내 기록에서 찾아 준다.
+/* 지난 콜 찾기 — "청주에서 인천"처럼 말하듯 적으면 내 기록에서 찾아 준다.
    폰 안에서 규칙으로 말뜻을 풀어 찾는다. 기록은 어디에도 보내지 않는다.
    말로 찾을 때만 목소리를 글자로 바꾸는 일을 폰의 음성 인식(크롬은 구글, 아이폰은 애플)이 한다. */
 const Search = (() => {
@@ -276,7 +276,7 @@ const Search = (() => {
     if (e.target.closest('[data-micback]')) { setAsked(0); log().querySelector('.keymic')?.remove(); if (!$('#aiSheet').classList.contains('show')) open(true); mic(); return true; }
   }
   // 설정 탭에도 같은 순서를 보여 줌
-  $('#micCard').innerHTML = `<summary>마이크 허용 설정하기<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary><div class="note" style="margin-top:8px">AI 콜 찾기에서 마이크를 쓸 때마다 허용을 물어보면 이렇게 바꿔 주세요.</div>${guide()}`;
+  $('#micCard').innerHTML = `<summary>마이크 허용 설정하기<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary><div class="note" style="margin-top:8px">지난 콜 찾기에서 마이크를 쓸 때마다 허용을 물어보면 이렇게 바꿔 주세요.</div>${guide()}`;
   $('#micCard').addEventListener('click', micTap);
   const tap = e => {
     if (micTap(e)) return;

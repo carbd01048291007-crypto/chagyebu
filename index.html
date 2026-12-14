@@ -152,7 +152,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
 </div>
   <!-- 1. 한눈에 -->
   <section id="tab-home">
-    <button id="aiBar" class="glow" aria-label="AI 콜 찾기 열기"><i class="halo"></i><i class="ring"></i><i class="in"></i><svg class="i" aria-hidden="true"><use href="#i-ai"/></svg><span class="nm">AI 콜 찾기</span><span class="ex">청주에서 인천</span><span class="mc"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><span class="go">검색</span></button>
+    <button id="aiBar" class="glow" aria-label="지난 콜 찾기 열기"><i class="halo"></i><i class="ring"></i><i class="in"></i><svg class="i" aria-hidden="true"><use href="#i-ai"/></svg><span class="nm">지난 콜 찾기</span><span class="ex">청주에서 인천</span><span class="mc"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><span class="go">검색</span></button>
     <div class="seg" id="modeSeg"><button data-m="day" class="on">하루</button><button data-m="month">월별</button><button data-m="year">연도별</button></div>
     <div class="period"><button id="prevBtn" aria-label="이전"><svg class="i" aria-hidden="true"><use href="#i-l"/></svg></button><div id="periodBox"><span id="periodLbl"></span><small id="periodNow"></small></div><button id="nextBtn" aria-label="다음"><svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></div>
     <div class="card hero">
@@ -166,7 +166,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
         <div><div class="l"><i style="background:#ff9fae"></i>경비</div><div class="v" id="kExp">0</div><div class="s" id="kExpP"></div></div>
       </div>
     </div>
-    <div class="card" id="kindBox"><div class="kinds" id="kindTbl"></div><details class="why"><summary><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>어떻게 계산했나요?</summary>운행료에서 수수료와 복귀 교통비를 뺀 돈이에요. 식비, 주유, 보험료는 대리와 탁송으로 나눌 수 없어서 위의 순수익에서만 빼요.</details></div>
+    <div class="card" id="kindBox"><div class="kinds" id="kindTbl"></div><details class="why"><summary><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>어떻게 계산했나요?</summary>운행료에서 수수료, 교통비, 도로비를 뺀 돈이에요. 식비, 주유, 보험료는 대리와 탁송으로 나눌 수 없어서 위의 순수익에서만 빼요.</details></div>
     <div class="card"><h3 class="hh"><span id="listTitle">기록</span><small id="listHint"></small></h3><div id="periodList"></div></div>
     <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
     <div class="card"><h3>앱별 정산</h3><div id="appTbl"></div></div>
@@ -195,7 +195,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
         <label>출발 시각</label><input id="cTime" type="datetime-local">
       </div>
       <label>사용 앱 (수수료 계산)</label><div class="chips" id="cApps"></div>
-      <label>복귀 교통비 (예상)</label><input id="cMove" type="number" inputmode="numeric" placeholder="0">
+      <label>교통비 (예상)</label><input id="cMove" type="number" inputmode="numeric" placeholder="0">
     </div>
     <div class="result" id="cResult"></div>
     <div class="card hide" id="cityBox" style="margin-top:12px"><h3>이 출발지 → 한성폐차(증평) 실제 탁송 요금</h3><div id="cityHit"></div></div>
@@ -246,7 +246,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
 
 <!-- 운행 입력 -->
 <div class="sheet" id="aiSheet"><div class="box">
-  <h2><span><svg class="i ai" aria-hidden="true"><use href="#i-ai"/></svg>AI 콜 찾기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
+  <h2><span><svg class="i ai" aria-hidden="true"><use href="#i-ai"/></svg>지난 콜 찾기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
   <div id="aiLog" aria-live="polite"></div>
   <form id="aiForm"><div id="aiIn"><input id="aiQ" placeholder="예) 청주에서 인천" aria-label="찾을 콜 적기" autocomplete="off" enterkeyhint="search"><button type="button" id="aiMic" aria-label="말로 찾기"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button></div><button id="aiGo" class="glow"><i class="halo"></i><i class="ring"></i><i class="in"></i>검색</button></form>
 </div></div>
@@ -260,8 +260,9 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
   <label>운행료 (원)</label><input id="tFare" type="number" inputmode="numeric" placeholder="예) 25000">
   <div class="quick"><button data-add="1000">+1천</button><button data-add="5000">+5천</button><button data-add="10000">+1만</button><button data-add="50000">+5만</button><button data-add="0">지움</button></div>
   <label>수수료 (원) <span id="tFeeP"></span></label><input id="tFee" type="number" inputmode="numeric">
-  <div class="row"><div><label>복귀 교통비</label><input id="tMove" type="number" inputmode="numeric" placeholder="0"></div>
+  <div class="row"><div><label>교통비</label><input id="tMove" type="number" inputmode="numeric" placeholder="0"></div>
     <div><label>교통수단</label><select id="tMoveType"><option>대중교통</option><option>택시</option><option>기타</option></select></div></div>
+  <div id="tTollBox"><label>도로비 (고속도로 통행료)</label><input id="tToll" type="number" inputmode="numeric" placeholder="0"><div class="note" style="margin-top:6px">내가 낸 통행료만 넣어요. 여기에 넣었으면 경비에는 또 넣지 마세요.</div></div>
   <label>날짜 · 시각</label><input id="tTime" type="datetime-local">
   <div class="row"><div><label>출발</label><input id="tFrom" placeholder="청주 가경동"></div><div><label>도착</label><input id="tTo" placeholder="증평"></div></div>
   <label>메모</label><input id="tMemo" placeholder="차종 등">
@@ -309,7 +310,7 @@ const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const localDT = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const EXP_CATS = ['대중교통', '택시', '주유', '식비', '보험료', '프로그램', '통신비', '기타'];
+const EXP_CATS = ['대중교통', '택시', '도로비', '주유', '식비', '보험료', '프로그램', '통신비', '기타'];
 const INS = [['30대', 190000], ['40대', 225000], ['50대', 255000], ['60대', 300000]];
 
 // ---------- 저장 ----------
@@ -373,13 +374,15 @@ function fixedFor(kind, y, m, d) {
   if (kind === 'month') { const mk = `${y}-${pad(m)}`; if (!ok(mk)) return 0; return mk === nowM ? F * now.getDate() / daysIn(y, m) : F; }
   let s = 0; for (let i = 1; i <= 12; i++) s += fixedFor('month', y, i); return s;
 }
+// 콜 하나에 들어간 돈 (교통비 + 도로비)
+const tripCost = t => (t.move || 0) + (t.toll || 0);
 function summarize(test, fixed) {
   const trips = DB.trips.filter(t => test(workDay(t.t)));
   const exps = DB.expenses.filter(e => test(e.d));
   const fare = trips.reduce((s, t) => s + t.fare, 0), fee = trips.reduce((s, t) => s + t.fee, 0);
   const byCat = {};
   exps.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + e.amt);
-  trips.forEach(t => { if (t.move) byCat[t.moveType || '대중교통'] = (byCat[t.moveType || '대중교통'] || 0) + t.move; });
+  trips.forEach(t => { if (t.move) byCat[t.moveType || '대중교통'] = (byCat[t.moveType || '대중교통'] || 0) + t.move; if (t.toll) byCat['도로비'] = (byCat['도로비'] || 0) + t.toll; });
   const varExp = Object.values(byCat).reduce((a, b) => a + b, 0);
   const exp = varExp + fixed;
   return { trips, exps, fare, fee, byCat, varExp, fixed, exp, net: fare - fee - exp };
@@ -404,8 +407,8 @@ function render() {
 
   // 대리·탁송 따로
   $('#kindTbl').innerHTML = [['대리', '대리운전'], ['탁송', '탁송']].map(([k, nm]) => {
-    const L = S.trips.filter(t => t.kind === k), f = L.reduce((s, t) => s + t.fare, 0), fe = L.reduce((s, t) => s + t.fee, 0), mv = L.reduce((s, t) => s + (t.move || 0), 0), w = f - fe - mv;
-    return `<div><div class="n"><span class="tag${k === '탁송' ? ' tk' : ''}">${nm}</span><b>${L.length}콜</b></div><div class="w${w < 0 ? ' neg' : ''}">${won(w)}원</div><div class="d"><span>운행료<em>${won(f)}</em></span><span>수수료<em>−${won(fe)}</em></span><span>교통비<em>−${won(mv)}</em></span><span>1콜 평균<em>${L.length ? won(w / L.length) : '-'}</em></span></div></div>`;
+    const L = S.trips.filter(t => t.kind === k), f = L.reduce((s, t) => s + t.fare, 0), fe = L.reduce((s, t) => s + t.fee, 0), mv = L.reduce((s, t) => s + (t.move || 0), 0), tl = L.reduce((s, t) => s + (t.toll || 0), 0), w = f - fe - mv - tl;
+    return `<div><div class="n"><span class="tag${k === '탁송' ? ' tk' : ''}">${nm}</span><b>${L.length}콜</b></div><div class="w${w < 0 ? ' neg' : ''}">${won(w)}원</div><div class="d"><span>운행료<em>${won(f)}</em></span><span>수수료<em>−${won(fe)}</em></span><span>교통비<em>−${won(mv)}</em></span>${k === '탁송' ? `<span>도로비<em>−${won(tl)}</em></span>` : ''}<span>1콜 평균<em>${L.length ? won(w / L.length) : '-'}</em></span></div></div>`;
   }).join('');
 
   // 앱별
@@ -426,7 +429,7 @@ function render() {
     $('#listTitle').textContent = '이날 기록'; $('#listHint').textContent = S.trips.length + S.exps.length ? '누르면 고칠 수 있어요' : '';
     const items = [...S.trips.map(t => ({ k: 't', t: t.t, o: t })), ...S.exps.map(e => ({ k: 'e', t: e.d + 'T99', o: e }))].sort((a, b) => a.t < b.t ? -1 : 1);
     $('#periodList').innerHTML = items.length ? `<div class="list">${items.map(i => i.k === 't' ?
-      `<div class="it" data-trip="${i.o.id}"><div class="r1"><span class="tag${i.o.kind === '탁송' ? ' tk' : ''}">${i.o.kind}</span><span class="ap">${i.o.app}</span><span class="tm">${i.o.t.slice(11)}</span><span class="a">${won(i.o.fare)}원</span></div>${i.o.from || i.o.to ? `<div class="rt${i.o.from && i.o.to ? ' two' : ''}">${i.o.from ? `<div>${i.o.from}</div>` : ''}${i.o.to ? `<div class="to">${i.o.to}</div>` : ''}</div>` : ''}<div class="m">수수료 ${won(i.o.fee)}${i.o.move ? `, ${i.o.moveType} ${won(i.o.move)}` : ''}${i.o.memo ? `<br>${i.o.memo}` : ''}</div></div>` :
+      `<div class="it" data-trip="${i.o.id}"><div class="r1"><span class="tag${i.o.kind === '탁송' ? ' tk' : ''}">${i.o.kind}</span><span class="ap">${i.o.app}</span><span class="tm">${i.o.t.slice(11)}</span><span class="a">${won(i.o.fare)}원</span></div>${i.o.from || i.o.to ? `<div class="rt${i.o.from && i.o.to ? ' two' : ''}">${i.o.from ? `<div>${i.o.from}</div>` : ''}${i.o.to ? `<div class="to">${i.o.to}</div>` : ''}</div>` : ''}<div class="m">수수료 ${won(i.o.fee)}${i.o.move ? `, ${i.o.moveType} ${won(i.o.move)}` : ''}${i.o.toll ? `, 도로비 ${won(i.o.toll)}` : ''}${i.o.memo ? `<br>${i.o.memo}` : ''}</div></div>` :
       `<div class="it" data-exp="${i.o.id}"><div class="r1"><span class="tag ex">경비</span><span class="ap">${i.o.cat}</span><span class="tm">${i.o.memo || ''}</span><span class="a neg">−${won(i.o.amt)}원</span></div></div>`).join('')}</div>` : '<div class="empty">아래 <b>콜카드 캡처</b>를 눌러 첫 콜을 넣어 보세요</div>';
   } else {
     const isM = mode === 'month';
@@ -487,27 +490,30 @@ function openTrip(t, pre) {
   $$('#tKind button').forEach(b => b.classList.toggle('on', b.dataset.k === T.kind));
   if (!DB.settings.apps.some(a => a.name === T.app)) T.app = DB.settings.apps[0].name;
   chips($('#tApps'), DB.settings.apps.map(a => a.name), T.app, v => { T.app = v; feeTouched = false; tripCalc(); });
-  $('#tFare').value = T.fare; $('#tFee').value = T.fee; $('#tMove').value = T.move || ''; $('#tMoveType').value = T.moveType || '대중교통';
+  $('#tFare').value = T.fare; $('#tFee').value = T.fee; $('#tMove').value = T.move || ''; $('#tToll').value = T.toll || ''; $('#tMoveType').value = T.moveType || '대중교통';
   $('#tTime').value = T.t; $('#tFrom').value = T.from || ''; $('#tTo').value = T.to || ''; $('#tMemo').value = T.memo || '';
   if (!pre || !pre._ocr) $('#ocrBox').classList.add('hide');
   photoBtn(); tripCalc(); openSheet('#tripSheet');
 }
-$('#tKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.kind = b.dataset.k; $$('#tKind button').forEach(x => x.classList.toggle('on', x === b)); photoBtn(); };
+$('#tKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.kind = b.dataset.k; $$('#tKind button').forEach(x => x.classList.toggle('on', x === b)); photoBtn(); tripCalc(); };
 // 차량 사진은 탁송만 (대리운전은 사진을 안 찍음), 저장한 기록에서만
 function photoBtn() { $('#tPhoto').classList.toggle('hide', !(T.id && T.kind === '탁송')); }
+// 도로비는 탁송만
+const tollNow = () => T.kind === '탁송' ? +$('#tToll').value || 0 : 0;
 function tripCalc() {
+  $('#tTollBox').classList.toggle('hide', T.kind !== '탁송');
   const fare = +$('#tFare').value || 0;
   if (!feeTouched) $('#tFee').value = fare ? Math.round(fare * appRate(T.app) / 100 / 10) * 10 : '';
-  const fee = +$('#tFee').value || 0, move = +$('#tMove').value || 0, net = fare - fee - move;
+  const fee = +$('#tFee').value || 0, move = +$('#tMove').value || 0, toll = tollNow(), net = fare - fee - move - toll;
   $('#tFeeP').textContent = fare ? `(${pct(fee, fare).toFixed(1)}%)` : `(${T.app} 기본 ${appRate(T.app)}%)`;
-  $('#tSum').innerHTML = `<div class="line"><span>운행료</span><b>${won(fare)}</b></div><div class="line"><span>− 수수료</span><b class="neg">${won(fee)}</b></div><div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div><div class="line sum"><span>이 운행 순수익</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>`;
+  $('#tSum').innerHTML = `<div class="line"><span>운행료</span><b>${won(fare)}</b></div><div class="line"><span>− 수수료</span><b class="neg">${won(fee)}</b></div><div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div>${toll ? `<div class="line"><span>− 도로비</span><b class="neg">${won(toll)}</b></div>` : ''}<div class="line sum"><span>이 운행 순수익</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>`;
 }
-$('#tFare').oninput = tripCalc; $('#tMove').oninput = tripCalc;
+$('#tFare').oninput = tripCalc; $('#tMove').oninput = tripCalc; $('#tToll').oninput = tripCalc;
 $('#tFee').oninput = () => { feeTouched = true; tripCalc(); };
 $('#tSave').onclick = () => {
   const fare = +$('#tFare').value || 0;
   if (!fare) { toast('운행료를 넣어 주세요'); return; }
-  const rec = { id: T.id || uid(), kind: T.kind, app: T.app, fare, fee: +$('#tFee').value || 0, move: +$('#tMove').value || 0, moveType: $('#tMoveType').value, t: $('#tTime').value || localDT(new Date()), from: $('#tFrom').value.trim(), to: $('#tTo').value.trim(), memo: $('#tMemo').value.trim(), order: T.order || '' };
+  const rec = { id: T.id || uid(), kind: T.kind, app: T.app, fare, fee: +$('#tFee').value || 0, move: +$('#tMove').value || 0, moveType: $('#tMoveType').value, toll: tollNow(), t: $('#tTime').value || localDT(new Date()), from: $('#tFrom').value.trim(), to: $('#tTo').value.trim(), memo: $('#tMemo').value.trim(), order: T.order || '' };
   if (T.start) rec.start = T.start;
   if (T.ps && T.t === rec.t) { rec.ps = T.ps; rec.pe = T.pe; } // 시각을 고치면 사진 시간대는 다시 계산
   if (!T.id && rec.order && DB.trips.some(x => x.order === rec.order) && !confirm(`오더 ${rec.order}는 이미 저장했어요. 그래도 한 번 더 저장할까요?`)) return;
@@ -642,7 +648,7 @@ function calc() {
     $('#cResult').innerHTML = `<div class="note">${cKind} 표준요금 (${km}km)</div><div class="big">${won(fare)}원</div>
       ${parts.map(p => `<div class="line"><span>${p[0]}</span><span>${won(p[1])}</span></div>`).join('')}
       <div class="line"><span>− ${cApp} 수수료 ${appRate(cApp)}%</span><b class="neg">${won(fee)}</b></div>
-      <div class="line"><span>− 복귀 교통비</span><b class="neg">${won(move)}</b></div>
+      <div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div>
       <div class="line sum"><span>내 손에 남는 돈</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>
       <button class="btn" id="calcRec">이 요금으로 운행 기록하기</button>`;
     $('#calcRec').onclick = () => openTrip(null, { kind: cKind, app: cApp, fare, fee, move, from: $('#cFrom').value, to: $('#cTo').value, t: cKind === '대리' ? $('#cTime').value : localDT(new Date()) });
@@ -722,9 +728,9 @@ $('#addFixed').onclick = () => { DB.settings.fixed.push({ name: '통신비', amt
 function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 $('#csvBtn').onclick = () => {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['근무일', '시각', '구분', '종류/항목', '앱', '운행료', '수수료', '교통비', '경비', '순수익', '출발', '도착', '메모']];
-  DB.trips.slice().sort((a, b) => a.t < b.t ? -1 : 1).forEach(t => rows.push([workDay(t.t), t.t.replace('T', ' '), '운행', t.kind, t.app, t.fare, t.fee, t.move || 0, 0, t.fare - t.fee - (t.move || 0), t.from, t.to, t.memo]));
-  DB.expenses.slice().sort((a, b) => a.d < b.d ? -1 : 1).forEach(e => rows.push([e.d, '', '경비', e.cat, '', 0, 0, 0, e.amt, -e.amt, '', '', e.memo]));
+  const rows = [['근무일', '시각', '구분', '종류/항목', '앱', '운행료', '수수료', '교통비', '도로비', '경비', '순수익', '출발', '도착', '메모']];
+  DB.trips.slice().sort((a, b) => a.t < b.t ? -1 : 1).forEach(t => rows.push([workDay(t.t), t.t.replace('T', ' '), '운행', t.kind, t.app, t.fare, t.fee, t.move || 0, t.toll || 0, 0, t.fare - t.fee - tripCost(t), t.from, t.to, t.memo]));
+  DB.expenses.slice().sort((a, b) => a.d < b.d ? -1 : 1).forEach(e => rows.push([e.d, '', '경비', e.cat, '', 0, 0, 0, 0, e.amt, -e.amt, '', '', e.memo]));
   download(`차계부_${ymd(new Date())}.csv`, '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
 };
 $('#bakBtn').onclick = () => download(`차계부_백업_${ymd(new Date())}.json`, JSON.stringify(DB), 'application/json');
