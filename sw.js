@@ -1,9 +1,9 @@
 // 차계부 서비스워커: 오프라인 사용 + 공유받은 캡처 받기
-const CACHE = 'chagyebu-v26';
-const FILES = ['./', './index.html', './capture.js', './tutorial.js', './photos.js', './analysis.js', './search.js', './movedata.js', './move.html', './manifest.webmanifest', './city_prices.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'chagyebu-v27';
+const FILES = ['./', './index.html', './capture.js', './tutorial.js', './photos.js', './analysis.js', './search.js', './movedata.js', './move.html', './manifest.webmanifest', './distance_prices.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // 앱 파일: 인터넷 되면 새 버전, 안 되면 저장본
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: 'no-cache' }).then(r => {
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return r;

@@ -169,6 +169,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
     <div class="card hide" id="bakCard"><h3>백업할 때가 됐어요</h3><div class="note" style="font-size:16px"></div><button class="btn" id="bkSend">카톡으로 보내 두기</button><button class="btn gray" id="bkSave">이 폰에 저장</button><button class="btn gray" id="bkLater">3일 뒤에 다시 알려 주기</button></div>
     <div class="card" id="kindBox"><div class="kinds" id="kindTbl"></div><details class="why"><summary><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>어떻게 계산했나요?</summary>운행료에서 수수료, 교통비, 도로비를 뺀 돈이에요. 식비, 주유, 보험료는 대리와 탁송으로 나눌 수 없어서 위의 순수익에서만 빼요.</details></div>
     <div class="card"><h3 class="hh"><span id="listTitle">기록</span><small id="listHint"></small></h3><div id="periodList"></div></div>
+    <button class="btn gray" data-fb>의견 보내기 (바라는 기능, 고칠 점, 오류)</button>
     <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
     <div class="card"><h3>앱별 정산</h3><div id="appTbl"></div></div>
     <div class="card"><h3>경비 내역</h3><div id="expTbl"></div><div class="note" id="fixedNote" style="margin-top:10px"></div></div>
@@ -185,23 +186,19 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
 
   <!-- 2. 요금 계산기 -->
   <section id="tab-calc" class="hide">
-    <div class="seg" id="calcKind"><button data-k="대리" class="on">대리운전</button><button data-k="탁송">탁송</button></div>
+    <div class="seg" id="calcKind"><button data-k="대리" class="on">대리운전</button><button data-k="탁송">탁송</button><button data-k="확대탁송">확대탁송</button></div>
     <div class="card" style="margin-top:12px">
       <label>출발지</label><input id="cFrom" placeholder="예) 청주 가경동">
       <label>도착지</label><input id="cTo" placeholder="예) 증평 도안면">
       <button class="btn gray" id="distBtn" style="margin-top:10px"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>거리 자동으로 찾기</button>
       <div class="note" id="distNote" style="margin-top:6px">주소로 거리를 못 찾으면 아래에 km를 직접 넣어 주세요.</div>
       <label>운행 거리 (km)</label><input id="cKm" type="number" inputmode="decimal" placeholder="예) 25">
-      <div id="cDaeriOpt">
-        <label>출발 시각</label><input id="cTime" type="datetime-local">
-      </div>
       <label>사용 앱 (수수료 계산)</label><div class="chips" id="cApps"></div>
       <label>교통비 (예상)</label><input id="cMove" type="number" inputmode="numeric" placeholder="0">
     </div>
     <div class="result" id="cResult"></div>
-    <div class="card hide" id="cityBox" style="margin-top:12px"><h3>이 출발지 → 한성폐차(증평) 실제 탁송 요금</h3><div id="cityHit"></div></div>
-    <div class="card"><h3>도시별 실제 탁송요금표 <small class="note">(한성폐차 증평 도착 기준, 2026 카톡)</small></h3>
-      <input id="citySearch" placeholder="도시 이름 찾기 (예: 대전)"><div id="cityTbl" style="margin-top:8px;max-height:340px;overflow:auto"></div></div>
+    <div class="card" id="distCard" style="margin-top:12px"><h3 id="distTtl">거리별 요금표</h3><div id="distTbl"></div>
+      <div class="note" style="margin-top:10px">실제 콜에서 보통 받은 금액을 거리별로 정리했어요. 범위가 <b>-</b>인 줄은 따로 정해 둔 기준 금액이에요. 거리는 직선이 아니라 <b>도로로 달린 거리</b>예요. 시간, 지역, 차종에 따라 실제 요금은 달라요.</div></div>
   </section>
 
   <!-- 3. 설정 -->
@@ -216,15 +213,6 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
       <label>고정 경비 적용 시작 달</label><input id="setStart" type="month"></div>
     <div class="card"><h3>하루 기준</h3><label>하루 시작 시각 (이 시각 전 운행은 전날 수입으로)</label>
       <select id="setDayStart"></select></div>
-    <details class="card fold"><summary>대리운전 표준요금 기준<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary>
-      <div class="row"><div><label>기본요금</label><input id="d_base" type="number"></div><div><label>기본거리(km)</label><input id="d_baseKm" type="number"></div></div>
-      <div class="row"><div><label>추가 1km당</label><input id="d_perKm" type="number"></div><div><label>반올림 단위</label><input id="d_round" type="number"></div></div>
-      <div class="row"><div><label>심야 할증 %</label><input id="d_night" type="number"></div><div><label>주말 할증 %</label><input id="d_weekend" type="number"></div></div>
-      <div class="row"><div><label>심야 시작(시)</label><input id="d_nightFrom" type="number"></div><div><label>심야 끝(시)</label><input id="d_nightTo" type="number"></div></div></details>
-    <details class="card fold"><summary>탁송 표준요금 기준<svg class="i" aria-hidden="true"><use href="#i-r"/></svg></summary>
-      <div class="row"><div><label>기본요금</label><input id="t_base" type="number"></div><div><label>기본거리(km)</label><input id="t_baseKm" type="number"></div></div>
-      <div class="row"><div><label>추가 1km당</label><input id="t_perKm" type="number"></div><div><label>반올림 단위</label><input id="t_round" type="number"></div></div>
-      <div class="note">처음 값은 한성 카톡 실제 요금(청주 3.5만, 대전 5만, 대구 8만, 부산 13만)에 맞춰 잡았어요.</div></details>
     <details class="card fold" id="micCard"></details>
     <div class="card"><h3>백업 · 엑셀</h3>
       <div class="note">기록은 이 휴대폰 안에만 저장돼요. 폰을 바꾸거나 브라우저 기록을 지우기 전에 꼭 백업 파일을 저장하세요.</div>
@@ -236,7 +224,8 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
       <button class="btn gray" id="mvBtn">복사한 기록 가져오기</button><input type="file" id="resFile" accept=".json,.txt,application/json,text/plain" class="hide">
       <button class="btn red" id="wipeBtn">기록 전부 지우기</button></div>
     <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
-    <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>사용법 다시 보기</button></div>
+    <div class="card"><h3>의견 보내기</h3><div class="note">바라는 기능, 고칠 점, 오류를 차배달탁송 카톡으로 보내 주세요.</div><button class="btn" data-fb>의견 쓰기</button></div>
+    <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>사용법 다시 보기</button><a class="btn gray" href="manual.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">설명서 보기</a></div>
     <div class="note" style="text-align:center;padding:10px">차배달탁송 · 기사 차계부 v1</div>
   </section>
 </main>
@@ -295,6 +284,16 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
   <input type="file" id="phFile" accept="image/*" multiple class="hide">
 </div></div>
 
+<!-- 의견 보내기 -->
+<div class="sheet" id="fbSheet"><div class="box">
+  <h2><span>의견 보내기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
+  <div id="fbForm"><label>어떤 의견인가요?</label><div class="chips" id="fbKind"></div>
+    <label for="fbText">내용</label><textarea id="fbText" rows="6" maxlength="1500"></textarea>
+    <div class="note" style="margin-top:8px">폰 종류와 차계부 버전만 같이 적어 보내요. 내 수입과 운행 기록은 보내지 않아요.</div>
+    <div class="save"><button class="btn" id="fbNext">다음</button></div></div>
+  <div id="fbSend" class="hide"></div>
+</div></div>
+
 <!-- 크롬으로 옮기기 -->
 <div class="sheet" id="mvSheet"><div class="box">
   <h2><span id="mvTitle">크롬으로 옮기기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
@@ -325,8 +324,6 @@ const DEFAULT = () => ({
     fixed: [], fixedOld: [],
     startMonth: ymd(new Date()).slice(0, 7),
     dayStart: 8,
-    daeri: { base: 15000, baseKm: 5, perKm: 1000, round: 1000, night: 20, weekend: 10, nightFrom: 0, nightTo: 5 },
-    taksong: { base: 30000, baseKm: 20, perKm: 350, round: 5000 },
     lastKind: '대리', lastApp: '로지'
   }
 });
@@ -660,53 +657,35 @@ async function checkShared() {
 }
 
 // ---------- 요금 계산기 ----------
-let cKind = '대리', cApp = DB.settings.lastApp, CITY = [];
+let cKind = '대리', cApp = DB.settings.lastApp, DIST = null; // DIST: 종류별 [부터km, 미만km, 보통 요금, 낮은 편, 높은 편, 콜 수], null = 자료 부족
 $('#calcKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; cKind = b.dataset.k; $$('#calcKind button').forEach(x => x.classList.toggle('on', x === b)); calc(); };
-$('#cTime').value = localDT(new Date());
-function fareOf(kind, km, when) {
-  const S = kind === '대리' ? DB.settings.daeri : DB.settings.taksong;
-  const extraKm = Math.max(0, km - S.baseKm);
-  let f = S.base + extraKm * S.perKm; const parts = [[`기본요금 (${S.baseKm}km까지)`, S.base]];
-  if (extraKm) parts.push([`추가 ${extraKm.toFixed(1)}km × ${won(S.perKm)}`, extraKm * S.perKm]);
-  if (kind === '대리' && when) {
-    const d = new Date(when), h = d.getHours(), base = f;
-    const night = S.nightFrom <= S.nightTo ? (h >= S.nightFrom && h < S.nightTo) : (h >= S.nightFrom || h < S.nightTo);
-    if (night && S.night) { parts.push([`심야 할증 ${S.night}%`, base * S.night / 100]); f += base * S.night / 100; }
-    const wk = d.getDay() === 0 || d.getDay() === 6 || (d.getDay() === 5 && h >= 18);
-    if (wk && S.weekend) { parts.push([`주말 할증 ${S.weekend}%`, base * S.weekend / 100]); f += base * S.weekend / 100; }
-  }
-  const r = S.round || 1; return { fare: Math.round(f / r) * r, parts };
-}
+const distRow = (kind, km) => DIST && DIST[kind].find(r => km >= r[0] && km < r[1]);
 function calc() {
-  $('#cDaeriOpt').classList.toggle('hide', cKind !== '대리');
   chips($('#cApps'), DB.settings.apps.map(a => a.name), cApp, v => { cApp = v; calc(); });
   const km = +$('#cKm').value || 0, move = +$('#cMove').value || 0;
-  if (!km) { $('#cResult').innerHTML = '<div class="note">거리를 넣으면 표준요금과 내 손에 남는 돈을 계산해 줘요.</div>'; }
+  if (!km) { $('#cResult').innerHTML = '<div class="note">거리를 넣으면 보통 요금과 내 손에 남는 돈을 계산해 줘요.</div>'; }
+  else if (!DIST) $('#cResult').innerHTML = '<div class="note">요금표를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>';
+  else if (!(distRow(cKind, km) || [])[2]) $('#cResult').innerHTML = `<div class="note">${cKind} ${km}km는 모아 둔 콜이 적어서 요금을 알려 드리기 어려워요.</div>`;
   else {
-    const { fare, parts } = fareOf(cKind, km, cKind === '대리' ? $('#cTime').value : null);
+    const [, , fare, low, high, n] = distRow(cKind, km);
     const fee = Math.round(fare * appRate(cApp) / 100 / 10) * 10, net = fare - fee - move;
-    $('#cResult').innerHTML = `<div class="note">${cKind} 표준요금 (${km}km)</div><div class="big">${won(fare)}원</div>
-      ${parts.map(p => `<div class="line"><span>${p[0]}</span><span>${won(p[1])}</span></div>`).join('')}
+    $('#cResult').innerHTML = `<div class="note">${cKind} 보통 요금 (${km}km)</div><div class="big">${won(fare)}원</div>
+      ${low ? `<div class="line"><span>보통 이 사이에서 받아요</span><span>${won(low)}~${won(high)}원</span></div>` : ''}${low && n < 20 ? '<div class="note">이 거리는 모아 둔 콜이 적어서 참고만 해 주세요.</div>' : ''}
       <div class="line"><span>− ${cApp} 수수료 ${appRate(cApp)}%</span><b class="neg">${won(fee)}</b></div>
       <div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div>
       <div class="line sum"><span>내 손에 남는 돈</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>
       <button class="btn" id="calcRec">이 요금으로 운행 기록하기</button>`;
-    $('#calcRec').onclick = () => openTrip(null, { kind: cKind, app: cApp, fare, fee, move, from: $('#cFrom').value, to: $('#cTo').value, t: cKind === '대리' ? $('#cTime').value : localDT(new Date()) });
+    $('#calcRec').onclick = () => openTrip(null, { kind: cKind === '대리' ? '대리' : '탁송', app: cApp, fare, fee, move, from: $('#cFrom').value, to: $('#cTo').value, memo: cKind === '확대탁송' ? '확대탁송' : '', t: localDT(new Date()) });
   }
-  // 도시별 실제 요금 찾기 (출발지 글자에 도시 이름이 있으면)
-  const q = $('#cFrom').value.replace(/\s+/g, '');
-  const hits = q ? CITY.filter(c => q.includes(c.city.replace(/\s+/g, '').replace(/광역시$/, ''))) : [];
-  $('#cityBox').classList.toggle('hide', !hits.length);
-  $('#cityHit').innerHTML = hits.map(c => `<div class="line"><span><b>${c.city}</b> (${c.n}건)</span><span>보통 <b>${won(c.mode)}</b> · 평균 ${won(c.avg)} · ${won(c.min)}~${won(c.max)}</span></div>`).join('');
+  distTable(km);
 }
-['#cKm', '#cMove', '#cTime', '#cFrom', '#cTo'].forEach(s => $(s).addEventListener('input', calc));
-function cityTable() {
-  const q = $('#citySearch').value.trim();
-  const list = CITY.filter(c => !q || c.city.includes(q)).sort((a, b) => a.city.localeCompare(b.city, 'ko'));
-  $('#cityTbl').innerHTML = `<table><tr><th>도시</th><th>건수</th><th>보통</th><th>평균</th><th>범위</th></tr>${list.map(c => `<tr><td>${c.city}</td><td>${c.n}</td><td><b>${won(c.mode)}</b></td><td>${won(c.avg)}</td><td>${won(c.min / 1000)}~${won(c.max / 1000)}천</td></tr>`).join('')}</table>`;
+['#cKm', '#cMove'].forEach(s => $(s).addEventListener('input', calc));
+function distTable(km) {
+  if (!DIST) return; const now = km ? distRow(cKind, km) : null;
+  $('#distTtl').textContent = `${cKind === '대리' ? '대리운전' : cKind} 거리별 요금표`;
+  $('#distTbl').innerHTML = `<table><tr><th>거리</th><th>보통 요금</th><th>받는 범위</th></tr>${DIST[cKind].map(r => `<tr${r === now ? ' style="background:var(--blue2)"' : ''}><td>${r[0]}~${r[1]}km</td><td><b>${r[2] ? won(r[2]) : '자료 부족'}</b></td><td>${r[3] ? `${r[3] / 1e4}~${r[4] / 1e4}만` : '-'}</td></tr>`).join('')}</table>`;
 }
-$('#citySearch').oninput = cityTable;
-fetch('city_prices.json').then(r => r.json()).then(d => { CITY = d; cityTable(); }).catch(() => $('#cityTbl').innerHTML = '<div class="empty">요금표를 불러오지 못했어요</div>');
+fetch('distance_prices.json').then(r => r.json()).then(d => { DIST = d; calc(); }).catch(() => $('#distTbl').innerHTML = '<div class="empty">요금표를 불러오지 못했어요</div>');
 
 // 거리 자동 찾기 (오픈스트리트맵 무료 지도)
 async function geo(q) {
@@ -745,8 +724,6 @@ function fillSettings() {
   $('#fxPast').classList.toggle('hide', !S.fixedOld.some(o => o.to >= S.startMonth));
   $('#bakNote').textContent = S.bakAt ? `마지막 백업: ${S.bakAt.slice(5).replace('-', '월 ')}일` : '아직 백업한 적이 없어요.';
   $('#setDayStart').innerHTML = Array.from({ length: 13 }, (_, h) => `<option value="${h}" ${h === S.dayStart ? 'selected' : ''}>${h === 0 ? '자정(0시) — 날짜 그대로' : `${h < 6 ? '새벽' : h < 12 ? '아침' : '낮'} ${h}시`}</option>`).join('');
-  ['base', 'baseKm', 'perKm', 'round', 'night', 'weekend', 'nightFrom', 'nightTo'].forEach(k => $('#d_' + k).value = S.daeri[k]);
-  ['base', 'baseKm', 'perKm', 'round'].forEach(k => $('#t_' + k).value = S.taksong[k]);
 }
 $('#tab-set').addEventListener('change', e => {
   const t = e.target, S = DB.settings;
@@ -754,8 +731,6 @@ $('#tab-set').addEventListener('change', e => {
   else if (t.dataset.fi != null) { keepFixed(); const f = S.fixed[+t.dataset.fi]; f[t.dataset.f] = t.dataset.f === 'amt' ? +t.value || 0 : t.value.trim(); }
   else if (t.id === 'setStart') S.startMonth = t.value || S.startMonth;
   else if (t.id === 'setDayStart') S.dayStart = +t.value;
-  else if (t.id.startsWith('d_')) S.daeri[t.id.slice(2)] = +t.value || 0;
-  else if (t.id.startsWith('t_')) S.taksong[t.id.slice(2)] = +t.value || 0;
   else return;
   save(); if (t.dataset.fi != null) fillSettings(); toast('설정을 저장했어요');
 });
@@ -807,6 +782,35 @@ $('#resFile').onchange = async e => {
   e.target.value = '';
 };
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
+
+// ---------- 의견 보내기: 글을 복사해 주고 카톡 채널 채팅을 엶 (서버가 없어 여기서 바로 보낼 수는 없음) ----------
+const VER = 'v27', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
+const FB = { '바라는 기능': '예) 이번 달 목표 금액을 정할 수 있으면 좋겠어요', '고칠 점': '예) 글씨가 더 컸으면 좋겠어요', '오류': '예) 캡처를 골랐는데 금액이 안 나와요.\n무엇을 눌렀을 때 그랬는지 적어 주세요' };
+let fbKind = '바라는 기능';
+const fbMsg = () => {
+  const o = /iPhone|iPad/.test(UA) ? '아이폰' : isAnd ? '안드로이드 ' + ((UA.match(/Android (\d+)/) || [])[1] || '') : '컴퓨터';
+  return `[차계부 의견] ${fbKind}\n${$('#fbText').value.trim()}\n\n(${o.trim()}, ${window.NAT ? '앱' : isApp ? '설치한 웹' : '웹'} ${VER})`;
+};
+function fbStep(send) { $('#fbForm').classList.toggle('hide', send); $('#fbSend').classList.toggle('hide', !send); $('#fbSheet .box').scrollTop = 0; }
+function openFb() {
+  const pick = v => { fbKind = v; $('#fbText').placeholder = FB[v]; };
+  chips($('#fbKind'), Object.keys(FB), fbKind, pick); pick(fbKind); fbStep(false); openSheet('#fbSheet');
+}
+$$('[data-fb]').forEach(b => b.onclick = openFb);
+$('#fbNext').onclick = async () => {
+  if (!$('#fbText').value.trim()) { toast('내용을 적어 주세요'); $('#fbText').focus(); return; }
+  const ok = await Move.copy(fbMsg());
+  $('#fbSend').innerHTML = `<div class="card" style="margin-top:8px"><h3>${ok ? '글을 복사했어요. 이제 카톡으로 보내 주세요' : '아래 글을 길게 눌러 복사해 주세요'}</h3>
+    ${ok ? '' : '<textarea id="fbCopy" rows="6" readonly></textarea>'}
+    <ol style="margin:0;padding-left:22px;font-size:17px;line-height:1.8;word-break:keep-all"><li>아래 <b>[카톡 열기]</b>를 눌러요</li><li>글 쓰는 칸을 길게 눌러 <b>붙여넣기</b> 해요</li><li><b>보내기</b>를 눌러요</li></ol>
+    <div class="note" style="margin-top:8px">오류 화면을 캡처해 두었다면 사진도 같이 보내 주세요. 손님 전화번호는 가려 주세요.</div>
+    <a class="btn" id="fbGo" href="${FB_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">카톡 열기</a>
+    <button class="btn gray" id="fbBack">글 고치기</button><button class="btn gray" id="fbDone">다 보냈어요</button></div>`;
+  if (!ok) $('#fbCopy').value = fbMsg();
+  $('#fbBack').onclick = () => fbStep(false);
+  $('#fbDone').onclick = () => { $('#fbText').value = ''; $('#fbSheet').classList.remove('show'); toast('고맙습니다'); };
+  fbStep(true);
+};
 
 // ---------- 설치 ----------
 let deferred = null, instWait = false;
