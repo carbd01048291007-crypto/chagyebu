@@ -1,7 +1,7 @@
 {
-  "name": "기사 차계부 · 요금계산기",
-  "short_name": "차계부",
-  "description": "대리운전·탁송 기사용 차계부와 표준요금 계산기",
+  "name": "탁송대리 차계부",
+  "short_name": "탁송대리 차계부",
+  "description": "탁송·대리운전 기사님을 위한 차계부와 요금계산기",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
