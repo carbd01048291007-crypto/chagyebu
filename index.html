@@ -198,7 +198,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
     </div>
     <div class="result" id="cResult"></div>
     <div class="card" id="distCard" style="margin-top:12px"><h3 id="distTtl">거리별 요금표</h3><div id="distTbl"></div>
-      <div class="note" style="margin-top:10px">실제 콜에서 보통 받은 금액을 거리별로 정리했어요. 범위가 <b>-</b>인 줄은 따로 정해 둔 기준 금액이에요. 거리는 직선이 아니라 <b>도로로 달린 거리</b>예요. 시간, 지역, 차종에 따라 실제 요금은 달라요.</div></div>
+      <div class="note" style="margin-top:10px">실제 콜에서 보통 받은 금액을 거리별로 정리했어요. 모아 둔 콜이 적은 먼 거리는 차배달탁송이 정한 기준 금액이에요. 거리는 직선이 아니라 <b>도로로 달린 거리</b>예요. 시간, 지역, 차종에 따라 실제 요금은 달라요.</div></div>
   </section>
 
   <!-- 3. 설정 -->
@@ -790,7 +790,7 @@ $('#resFile').onchange = async e => {
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
 
 // ---------- 의견 보내기: 글을 복사해 주고 카톡 채널 채팅을 엶 (서버가 없어 여기서 바로 보낼 수는 없음) ----------
-const VER = 'v30', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
+const VER = 'v31', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
 const FB = { '바라는 기능': '예) 이번 달 목표 금액을 정할 수 있으면 좋겠어요', '고칠 점': '예) 글씨가 더 컸으면 좋겠어요', '오류': '예) 캡처를 골랐는데 금액이 안 나와요.\n무엇을 눌렀을 때 그랬는지 적어 주세요' };
 let fbKind = '바라는 기능';
 const fbMsg = () => {
