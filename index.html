@@ -225,6 +225,12 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
       <button class="btn red" id="wipeBtn">기록 전부 지우기</button></div>
     <a class="card ninja" href="https://ninjais.app/cc1uerrjy88a" target="_blank" rel="noopener"><span class="tx"><b>닌자지지기</b><i class="ad">광고</i><small>AI 콜 잡기 프로그램, 가입 후 5일 무료</small></span><span class="go">설치하기</span></a>
     <div class="card"><h3>의견 보내기</h3><div class="note">바라는 기능, 고칠 점, 오류를 차배달탁송 카톡으로 보내 주세요.</div><button class="btn" data-fb>의견 쓰기</button></div>
+    <div class="card" id="tsCard"><h3>테스터 등록</h3><div class="note" id="tsState"></div>
+      <label for="tsName">이름</label><input id="tsName" autocomplete="name" maxlength="20">
+      <label for="tsTel">전화번호</label><input id="tsTel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="010-0000-0000">
+      <div class="note" style="margin-top:12px">차배달탁송이 <b>이름과 전화번호</b>를 <b>테스트 안내와 오류 확인 연락</b>에만 써요. 테스트가 끝나고 1개월 뒤에 지워요. 동의하지 않아도 되고, 그래도 차계부는 쓸 수 있어요.</div>
+      <label style="display:flex;align-items:center;gap:10px;min-height:48px;margin:4px 0 0;font-size:16px;color:var(--ink);cursor:pointer"><input type="checkbox" id="tsOk" style="width:24px;height:24px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--blue)">동의합니다</label>
+      <button class="btn" id="tsSend">카톡으로 등록하기</button></div>
     <div class="card"><h3>사용법</h3><div class="note">손가락이 가리키는 곳을 누르면서 배우는 1분 안내예요.</div><button class="btn gray" id="tutBtn2"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>사용법 다시 보기</button><a class="btn gray" href="manual.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">설명서 보기</a></div>
     <div class="note" style="text-align:center;padding:10px">차배달탁송 · 탁송대리 차계부 v1</div>
   </section>
@@ -286,7 +292,7 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
 
 <!-- 의견 보내기 -->
 <div class="sheet" id="fbSheet"><div class="box">
-  <h2><span>의견 보내기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
+  <h2><span id="fbTitle">의견 보내기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
   <div id="fbForm"><label>어떤 의견인가요?</label><div class="chips" id="fbKind"></div>
     <label for="fbText">내용</label><textarea id="fbText" rows="6" maxlength="1500"></textarea>
     <div class="note" style="margin-top:8px">폰 종류와 차계부 버전만 같이 적어 보내요. 내 수입과 운행 기록은 보내지 않아요.</div>
@@ -720,7 +726,7 @@ function fillSettings() {
     keepFixed(); const amt = INS.find(x => x[0] === v)[1]; let f = S.fixed.find(x => x.name.startsWith('보험료'));
     if (!f) S.fixed.unshift(f = { name: '보험료', amt }); f.amt = amt; save(); fillSettings(); toast(`보험료 ${won(amt)}원으로 넣었어요 (실제 금액으로 고치세요)`);
   });
-  $('#setStart').value = S.startMonth;
+  $('#setStart').value = S.startMonth; tsDraw();
   $('#fxPast').classList.toggle('hide', !S.fixedOld.some(o => o.to >= S.startMonth));
   $('#bakNote').textContent = S.bakAt ? `마지막 백업: ${S.bakAt.slice(5).replace('-', '월 ')}일` : '아직 백업한 적이 없어요.';
   $('#setDayStart').innerHTML = Array.from({ length: 13 }, (_, h) => `<option value="${h}" ${h === S.dayStart ? 'selected' : ''}>${h === 0 ? '자정(0시) — 날짜 그대로' : `${h < 6 ? '새벽' : h < 12 ? '아침' : '낮'} ${h}시`}</option>`).join('');
@@ -784,7 +790,7 @@ $('#resFile').onchange = async e => {
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
 
 // ---------- 의견 보내기: 글을 복사해 주고 카톡 채널 채팅을 엶 (서버가 없어 여기서 바로 보낼 수는 없음) ----------
-const VER = 'v28', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
+const VER = 'v29', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
 const FB = { '바라는 기능': '예) 이번 달 목표 금액을 정할 수 있으면 좋겠어요', '고칠 점': '예) 글씨가 더 컸으면 좋겠어요', '오류': '예) 캡처를 골랐는데 금액이 안 나와요.\n무엇을 눌렀을 때 그랬는지 적어 주세요' };
 let fbKind = '바라는 기능';
 const fbMsg = () => {
@@ -794,22 +800,39 @@ const fbMsg = () => {
 function fbStep(send) { $('#fbForm').classList.toggle('hide', send); $('#fbSend').classList.toggle('hide', !send); $('#fbSheet .box').scrollTop = 0; }
 function openFb() {
   const pick = v => { fbKind = v; $('#fbText').placeholder = FB[v]; };
-  chips($('#fbKind'), Object.keys(FB), fbKind, pick); pick(fbKind); fbStep(false); openSheet('#fbSheet');
+  $('#fbTitle').textContent = '의견 보내기'; chips($('#fbKind'), Object.keys(FB), fbKind, pick); pick(fbKind); fbStep(false); openSheet('#fbSheet');
 }
 $$('[data-fb]').forEach(b => b.onclick = openFb);
 $('#fbNext').onclick = async () => {
   if (!$('#fbText').value.trim()) { toast('내용을 적어 주세요'); $('#fbText').focus(); return; }
-  const ok = await Move.copy(fbMsg());
+  kakaoStep(fbMsg(), () => fbStep(false), () => { $('#fbText').value = ''; toast('고맙습니다'); });
+};
+// 글을 복사하고 카톡으로 보내는 순서를 보여 줌
+async function kakaoStep(msg, back, done) {
+  const ok = await Move.copy(msg);
   $('#fbSend').innerHTML = `<div class="card" style="margin-top:8px"><h3>${ok ? '글을 복사했어요. 이제 카톡으로 보내 주세요' : '아래 글을 길게 눌러 복사해 주세요'}</h3>
     ${ok ? '' : '<textarea id="fbCopy" rows="6" readonly></textarea>'}
     <ol style="margin:0;padding-left:22px;font-size:17px;line-height:1.8;word-break:keep-all"><li>아래 <b>[카톡 열기]</b>를 눌러요</li><li>글 쓰는 칸을 길게 눌러 <b>붙여넣기</b> 해요</li><li><b>보내기</b>를 눌러요</li></ol>
-    <div class="note" style="margin-top:8px">오류 화면을 캡처해 두었다면 사진도 같이 보내 주세요. 손님 전화번호는 가려 주세요.</div>
+    <div class="note" id="fbHint" style="margin-top:8px">오류 화면을 캡처해 두었다면 사진도 같이 보내 주세요. 손님 전화번호는 가려 주세요.</div>
     <a class="btn" id="fbGo" href="${FB_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">카톡 열기</a>
     <button class="btn gray" id="fbBack">글 고치기</button><button class="btn gray" id="fbDone">다 보냈어요</button></div>`;
-  if (!ok) $('#fbCopy').value = fbMsg();
-  $('#fbBack').onclick = () => fbStep(false);
-  $('#fbDone').onclick = () => { $('#fbText').value = ''; $('#fbSheet').classList.remove('show'); toast('고맙습니다'); };
+  if (!ok) $('#fbCopy').value = msg;
+  $('#fbBack').onclick = back;
+  $('#fbDone').onclick = () => { $('#fbSheet').classList.remove('show'); done(); };
   fbStep(true);
+}
+
+// ---------- 테스터 등록: 이름·전화번호는 폰에 저장하지 않고, 기사님이 직접 카톡으로 보냄 ----------
+function tsDraw() { const d = DB.settings.tester; $('#tsState').textContent = d ? `${d.slice(5).replace('-', '월 ')}일에 등록했어요. 번호가 바뀌었으면 다시 보내 주세요.` : '테스트 안내와 오류 확인 연락을 받을 분만 적어 주세요. 안 적어도 차계부는 그대로 쓸 수 있어요.'; }
+$('#tsTel').oninput = e => { const n = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = n.length > 7 ? `${n.slice(0, 3)}-${n.slice(3, -4)}-${n.slice(-4)}` : n; };
+$('#tsSend').onclick = () => {
+  const name = $('#tsName').value.trim(), tel = $('#tsTel').value;
+  if (!name) { toast('이름을 적어 주세요'); return $('#tsName').focus(); }
+  if (!/^01\d-\d{3,4}-\d{4}$/.test(tel)) { toast('전화번호를 다시 확인해 주세요'); return $('#tsTel').focus(); }
+  if (!$('#tsOk').checked) return toast('동의 칸을 눌러 주세요');
+  $('#fbTitle').textContent = '테스터 등록'; openSheet('#fbSheet');
+  kakaoStep(`[차계부 테스터 등록]\n이름: ${name}\n전화번호: ${tel}\n테스트 연락에 쓰는 것에 동의합니다.`, () => $('#fbSheet').classList.remove('show'),
+    () => { DB.settings.tester = ymd(new Date()); save(); $('#tsName').value = $('#tsTel').value = ''; $('#tsOk').checked = false; tsDraw(); toast('등록했어요. 고맙습니다'); }).then(() => $('#fbHint').remove());
 };
 
 // ---------- 설치 ----------
