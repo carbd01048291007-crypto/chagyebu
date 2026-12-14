@@ -13,6 +13,7 @@ const Photos = (() => {
 .phGrp{background:#fff;border-radius:14px;padding:12px;margin-top:10px}.phGrp.near{outline:3px solid var(--blue)}
 .phGrp h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:8px}.phGrp h4{white-space:nowrap}.phGrp h4 span{color:var(--blue)}
 .phHit{background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px}.phHit>b{font-size:18px;font-weight:800}.phWin{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.phWin input{flex:1;min-width:0;font-weight:700;padding:12px 4px;text-align:center}.phWin input::-webkit-calendar-picker-indicator{display:none}.phWin input::-webkit-datetime-edit{display:flex;justify-content:center}
+.phLen{display:flex;gap:6px;margin:0 0 10px}.phLen button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--fill);font-size:15px;font-weight:700;color:inherit}.phLen button.on{background:var(--blue);color:#fff}
 .phRest{margin-top:14px}.phRest summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--fill);border-radius:14px;font-weight:700;font-size:16px;list-style:none}.phRest summary::-webkit-details-marker{display:none}
 .phGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .phGrid button{position:relative;border:0;padding:0;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#dfe5ef;color:var(--sub);font-size:12px}
@@ -39,14 +40,16 @@ const Photos = (() => {
     const e = name.match(/(?:^|\D)(1[5-9]\d{11})(?:\D|$)/); return e ? +e[1] : 0;
   }
   // 사진 안에 저장된 촬영 시각(EXIF). 파일 앞부분만 읽고, 없으면 0
-  function exifTime(buf) {
-    const u = new Uint8Array(buf), v = new DataView(buf); let o = -1;
+  function exifAt(u) {
     for (let i = 0; i + 14 < u.length; i++) { // JPEG·HEIC·WebP는 "Exif\0\0", PNG는 "eXIf", WebP는 "EXIF"+크기 뒤가 촬영 정보
       if (u[i + 1] !== 0x78 && u[i + 1] !== 0x58) continue;
       const s = String.fromCharCode(u[i], u[i + 1], u[i + 2], u[i + 3]), at = s === 'Exif' && !u[i + 4] && !u[i + 5] ? i + 6 : s === 'eXIf' ? i + 4 : s === 'EXIF' ? i + 8 : -1;
-      if (at >= 0 && ((u[at] === 0x49 && u[at + 1] === 0x49) || (u[at] === 0x4d && u[at + 1] === 0x4d))) { o = at; break; }
+      if (at >= 0 && ((u[at] === 0x49 && u[at + 1] === 0x49) || (u[at] === 0x4d && u[at + 1] === 0x4d))) return at;
     }
-    if (o < 0) return 0;
+    return -1;
+  }
+  function exifTime(buf) {
+    const u = new Uint8Array(buf), v = new DataView(buf), o = exifAt(u); if (o < 0) return 0;
     try {
       const le = u[o] === 0x49, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
       const tags = p => { const m = {}; for (let i = 0, n = u16(p); i < n; i++) { const e = p + 2 + i * 12; m[u16(e)] = e; } return m; };
@@ -57,6 +60,26 @@ const Photos = (() => {
       const d = [+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]], z = b[0x9011] && text(b[0x9011]).match(/([+-])(\d\d):(\d\d)/);
       return z ? Date.UTC(...d) - (z[1] === '-' ? -1 : 1) * (+z[2] * 60 + +z[3]) * 6e4 : new Date(...d).getTime();
     } catch (e) { return 0; }
+  }
+  // 카메라가 사진 안에 넣어 둔 작은 그림. 큰 원본을 줄이는 것보다 훨씬 빠르다. 없으면 null
+  function exifThumb(buf) {
+    const u = new Uint8Array(buf), v = new DataView(buf), o = exifAt(u); if (o < 0) return null;
+    try {
+      const le = u[o] === 0x49, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+      const tags = p => { const m = {}; for (let i = 0, n = u16(p); i < n; i++) { const e = p + 2 + i * 12; m[u16(e)] = e; } return m; };
+      const d0 = o + u32(o + 4), a = tags(d0), nx = u32(d0 + 2 + u16(d0) * 12); if (!nx) return null;
+      const b = tags(o + nx); if (!b[0x201] || !b[0x202]) return null;
+      const at = o + u32(b[0x201] + 8), n = u32(b[0x202] + 8); if (u[at] !== 0xff || u[at + 1] !== 0xd8 || !n || at + n > u.length) return null;
+      return { blob: new Blob([u.slice(at, at + n)], { type: 'image/jpeg' }), turn: a[0x112] ? u16(a[0x112] + 8) : 1 };
+    } catch (e) { return null; }
+  }
+  async function thumb(f) {
+    let im = null, turn = 1;
+    try { const e = exifThumb(await f.slice(0, 262144).arrayBuffer()); if (e) { im = await createImageBitmap(e.blob); turn = e.turn; } } catch (e) { im = null; turn = 1; }
+    if (!im) im = await createImageBitmap(f, { resizeWidth: 320, resizeQuality: 'low' });
+    const deg = { 3: 180, 6: 90, 8: 270 }[turn] || 0, side = deg % 180, c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = side ? im.height : im.width; c.height = side ? im.width : im.height;
+    g.translate(c.width / 2, c.height / 2); g.rotate(deg * Math.PI / 180); g.drawImage(im, -im.width / 2, -im.height / 2); im.close(); return c;
   }
   const shotAt = async f => { try { return exifTime(await f.slice(0, 262144).arrayBuffer()); } catch (e) { return 0; } };
   // 여러 장을 8장씩 나눠 처리 (한꺼번에 열면 폰이 느려짐)
@@ -70,24 +93,38 @@ const Photos = (() => {
         if (h.kind === 'directory') { if (depth < 2 && !/screenshot|스크린샷|캡처/i.test(name)) await walk(h, [...path, name], depth + 1); continue; }
         if (!IMG.test(name)) continue;
         const p = [...path, name]; const k = known.get(p.join('/')), x = k || { p, t: timeOf(name) };
-        if (!x.t) noName.push([x, h]); // 이름에 날짜가 없는 사진은 촬영 정보를 바로 읽음
+        if (!x.t) noName.push([x, h]); // 이름에 날짜가 없는 사진은 화면을 먼저 보여 준 뒤에 읽음
         out.push(x); if (++n % 100 === 0) onCount(n);
       }
     }
     await walk(dir, [], 0);
-    await pool(noName, async ([x, h]) => { try { const f = await h.getFile(); x.t = await shotAt(f) || f.lastModified; x.x = 1; } catch (e) { } });
-    return out.filter(x => x.t);
+    return { list: out, noName };
   }
-  const opener = (dir, p) => async () => { let d = dir; for (const s of p.slice(0, -1)) d = await d.getDirectoryHandle(s); return (await d.getFileHandle(p[p.length - 1])).getFile(); };
+  // 한 번 연 사진은 기억해 두고 다시 씀
+  const files = new Map();
+  const opener = (dir, p) => () => {
+    const k = p.join('/'); if (files.has(k)) return files.get(k);
+    const q = (async () => { let d = dir; for (const s of p.slice(0, -1)) d = await d.getDirectoryHandle(s); return (await d.getFileHandle(p[p.length - 1])).getFile(); })();
+    files.set(k, q); q.catch(() => files.delete(k)); return q;
+  };
+  // 사진 목록 만들기. 이미 만들고 있으면 같이 기다림
+  let gen = 0, making = null;
+  const count = n => { const c = $('#phCnt'); if (c) c.textContent = won(n) + '장째'; };
+  function index(dir, old) {
+    if (making) return making;
+    const g = gen, at = Date.now();
+    const job = (async () => { const r = await scan(dir, count, old && old.list), ix = { at, list: r.list.filter(x => x.t) }; if (g === gen) await put('index2', ix); return { ix, all: r.list, noName: r.noName, g }; })();
+    making = job; const end = () => { if (making === job) making = null; }; job.then(end, end); return job;
+  }
 
   // 콜을 한 시간대 [시작, 끝]. 기록 시각은 보통 콜이 끝나고 캡처한 시각이다.
   //  - 직접 고친 시간이 있으면 그대로
-  //  - 끝: 기록 시각 + 40분 (도착 사진을 나중에 찍는 경우). 곧바로 다음 콜을 했으면 15분
+  //  - 끝: 기록 시각 + 20분 (도착 사진을 나중에 찍는 경우). 곧바로 다음 콜을 했으면 10분
   //  - 시작: 콜카드에 적힌 접수 시각 → 없으면 바로 앞 콜이 끝난 뒤, 거리로 어림한 시간 안에서
   function windowOf(t, trips) {
     if (t.ps && t.pe) return [new Date(t.ps).getTime(), new Date(t.pe).getTime()];
-    const at = new Date(t.t).getTime(), H = 36e5, km = +((t.memo || '').match(/(\d+(?:\.\d+)?)\s*km/i) || [])[1] || 0, len = km ? Math.min(km / 50 + 1.5, 10) * H : 4 * H;
-    const next = trips.some(x => { const d = new Date(x.t).getTime() - at; return x.id !== t.id && d > 20 * 6e4 && d < 6 * H; }), end = at + (next ? 15 : 40) * 6e4;
+    const at = new Date(t.t).getTime(), H = 36e5, km = +((t.memo || '').match(/(\d+(?:\.\d+)?)\s*km/i) || [])[1] || 0, len = km ? Math.min(km / 55 + .75, 9) * H : 3 * H;
+    const next = trips.some(x => { const d = new Date(x.t).getTime() - at; return x.id !== t.id && d > 20 * 6e4 && d < 6 * H; }), end = at + (next ? 10 : 20) * 6e4;
     const st = t.start ? new Date(t.start).getTime() : 0;
     if (st && st < at && at - st < 14 * H) return [st - 10 * 6e4, end];
     // 20분 안에 이어진 기록은 나중에 몰아서 넣은 것이라 앞 콜로 보지 않음
@@ -104,11 +141,11 @@ const Photos = (() => {
   function open(t) {
     trip = t; day = workDay(t.t); picked = null; win = windowOf(t, DB.trips);
     $('#phInfo').innerHTML = `<b>${esc(t.from) || '출발지 없음'} → ${esc(t.to) || '도착지 없음'}</b><br>기록 시각 ${t.t.slice(5, 10).replace('-', '/')} ${t.t.slice(11, 16)}${t.memo ? ' · ' + esc(t.memo) : ''}`;
-    openSheet('#photoSheet'); find();
+    body().innerHTML = ''; openSheet('#photoSheet'); find();
   }
   function dayLbl() { const d = new Date(day + 'T12:00'); $('#phDay').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; }
   const btn = (id, txt, gray) => `<button class="btn ${gray ? 'gray' : ''}" id="${id}">${txt}</button>`;
-  const bind = () => { const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; }; on('phPick', pickDir); on('phGal', () => $('#phFile').click()); on('phAgain', () => find(true)); };
+  const bind = () => { const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; }; on('phPick', pickDir); on('phGal', () => $('#phFile').click()); on('phAgain', () => { files.clear(); find(true); }); };
 
   async function find(force) {
     const my = ++run; dayLbl(); $('#phNav').classList.toggle('hide', !!picked);
@@ -119,18 +156,35 @@ const Photos = (() => {
     try {
       if (await dir.queryPermission({ mode: 'read' }) !== 'granted' && await dir.requestPermission({ mode: 'read' }) !== 'granted') return askDir('사진을 보려면 <b>허용</b>이 필요해요. 폴더를 다시 골라 주세요.');
       if (my !== run) return;
-      const [a, b] = span(); let ix = await get('index2');
-      if (force || !ix || ix.at < b) { // 지난 날짜는 전에 만든 목록으로 바로 찾음
-        body().innerHTML = '<div class="empty">사진을 찾고 있어요… <span id="phCnt"></span><br>사진이 많으면 처음에는 조금 걸려요.</div>';
-        const list = await scan(dir, n => { const c = $('#phCnt'); if (c && my === run) c.textContent = won(n) + '장째'; }, ix && ix.list);
-        ix = { at: Date.now(), list }; await put('index2', ix);
+      const [a, b] = span(), mine = day === workDay(trip.t), [from, to] = win; let ix = await get('index2'), sig = null;
+      // 바뀐 것이 있을 때만 다시 그림
+      const show = () => {
+        if (my !== run) return;
+        const L = ix.list.filter(x => (x.t >= a && x.t < b) || (mine && x.t >= from && x.t <= to)), s = L.map(x => x.p.join('/') + x.t).join('|');
+        if (s !== sig) { sig = s; draw(L.map(x => ({ t: x.t, name: x.p[x.p.length - 1], file: opener(dir, x.p) })), my, ix.list.length); }
+      };
+      // 이 콜 시간 앞뒤 1시간 사진만 사진 안의 촬영 시각으로 한 번 더 맞춤 (읽은 것은 기억해 둠)
+      const check = async () => {
+        const todo = mine ? ix.list.filter(x => !x.x && x.t >= from - 36e5 && x.t <= to + 36e5) : []; if (!todo.length) return;
+        const g = gen; await pool(todo, async x => { try { x.t = await shotAt(await opener(dir, x.p)()) || x.t; x.x = 1; } catch (e) { } });
+        if (g === gen) await put('index2', ix); show();
+      };
+      const wait = t => { if (my !== run) return; let w = $('#phWait'); if (!w && t) { w = document.createElement('div'); w.id = 'phWait'; w.className = 'note'; w.style.cssText = 'text-align:center;margin-top:10px'; body().prepend(w); } if (w) t ? w.innerHTML = t : w.remove(); };
+      if (ix && !force) { show(); await check(); if (my !== run) return; }
+      // 목록을 만든 뒤에 찍은 사진이 있을 수 있을 때만 다시 훑음
+      const last = Math.min(mine ? to : b, Date.now() - 6e4);
+      if (force || !ix || ix.at < last) {
+        if (ix && !force) wait('새로 찍은 사진도 살펴보고 있어요… <span id="phCnt"></span>');
+        else body().innerHTML = '<div class="empty">사진을 찾고 있어요… <span id="phCnt"></span><br>처음 한 번만 조금 걸려요.</div>';
+        const r = await index(dir, ix); ix = r.ix; if (my !== run) return;
+        show(); await check();
+        if (r.noName.length) { // 이름에 날짜가 없는 사진은 화면을 보여 준 뒤에 천천히 읽음
+          wait('날짜가 안 적힌 사진을 확인하고 있어요…'); const left = r.noName.splice(0);
+          await pool(left, async ([x, h]) => { try { const f = await h.getFile(); x.t = await shotAt(f) || f.lastModified; x.x = 1; } catch (e) { } });
+          ix.list = r.all.filter(x => x.t); if (r.g === gen) await put('index2', ix); show();
+        }
+        wait('');
       }
-      if (my !== run) return;
-      // 그날 앞뒤 사진은 사진 안의 촬영 시각으로 한 번 더 맞춤 (읽은 것은 기억해 둠)
-      const lo = Math.min(a, win[0]) - DAY, hi = Math.max(b, win[1]) + DAY, todo = ix.list.filter(x => !x.x && x.t >= lo && x.t < hi);
-      if (todo.length) { await pool(todo, async x => { try { x.t = await shotAt(await opener(dir, x.p)()) || x.t; x.x = 1; } catch (e) { } }); await put('index2', ix); if (my !== run) return; }
-      const mine = day === workDay(trip.t);
-      draw(ix.list.filter(x => (x.t >= a && x.t < b) || (mine && x.t >= win[0] && x.t <= win[1])).map(x => ({ t: x.t, name: x.p[x.p.length - 1], file: opener(dir, x.p) })), my, ix.list.length);
     } catch (e) { console.warn(e); if (my === run) askDir('사진 폴더를 열지 못했어요. 폴더를 다시 골라 주세요.'); }
   }
   function askDir(msg) {
@@ -139,7 +193,7 @@ const Photos = (() => {
       ${btn('phPick', '사진 폴더 고르기')}${btn('phGal', '갤러리에서 직접 고르기', 1)}<div class="note" style="margin-top:10px">사진은 이 폰 안에서만 봐요. 다른 곳으로 보내지 않아요.</div></div>`; bind();
   }
   async function pickDir() {
-    try { const d = await showDirectoryPicker({ id: 'camera', mode: 'read', startIn: 'pictures' }); await put('dir', d); await put('index2', null); find(true); }
+    try { const d = await showDirectoryPicker({ id: 'camera', mode: 'read', startIn: 'pictures' }); gen++; making = null; files.clear(); await put('dir', d); await put('index2', null); find(true); }
     catch (e) { if (e.name !== 'AbortError') askDir('이 폴더는 열 수 없어요. <b>DCIM → Camera</b> 폴더를 골라 주세요.'); }
   }
 
@@ -151,23 +205,21 @@ const Photos = (() => {
     const pack = L => { const gs = []; L.forEach(x => { const g = gs[gs.length - 1]; if (g && x.t - g[g.length - 1].t <= GAP) g.push(x); else gs.push([x]); }); return gs; };
     const hit = list.filter(inWin), rest = list.filter(x => !inWin(x)), flat = [...hit, ...rest]; let n = 0;
     const grp = (g, near) => `<div class="phGrp${near ? ' near' : ''}"><h4>${!picked && g[0].t >= new Date(day + 'T00:00').getTime() + DAY ? '다음날 ' : ''}${picked ? `${new Date(g[0].t).getMonth() + 1}/${new Date(g[0].t).getDate()} ` : ''}${hm(g[0].t)}${g.length > 1 ? ' ~ ' + hm(g[g.length - 1].t) : ''} · ${g.length}장</h4><div class="phGrid">${g.map(x => `<button data-i="${n++}" aria-label="${hm(x.t)} 사진">${hm(x.t)}</button>`).join('')}</div></div>`;
-    const head = mine ? `<div class="phHit"><b>${hit.length ? `이 콜 사진 ${hit.length}장을 찾았어요` : '이 시간대에 찍은 사진이 없어요'}</b><div class="phWin"><input type="time" id="phS" aria-label="콜 시작 시각" value="${hm(win[0])}"><span>~</span><input type="time" id="phE" aria-label="콜 끝난 시각" value="${hm(win[1])}"></div><div class="note">사진에 저장된 촬영 시각으로 찾았어요. 시간이 다르면 위에서 고쳐 주세요.</div></div>` : '';
+    const head = mine ? `<div class="phHit"><b>${hit.length ? `이 콜 사진 ${hit.length}장을 찾았어요` : '이 시간대에 찍은 사진이 없어요'}</b><div class="phWin"><input type="time" id="phS" aria-label="콜 시작 시각" value="${hm(win[0])}"><span>~</span><input type="time" id="phE" aria-label="콜 끝난 시각" value="${hm(win[1])}"></div><div class="phLen">${[1, 2, 3, 5].map(h => `<button data-h="${h}" class="${Math.abs(win[1] - win[0] - h * 36e5) < 12e4 ? 'on' : ''}">${h}시간</button>`).join('')}</div><div class="note">사진에 저장된 촬영 시각으로 찾았어요. 시간이 다르면 위에서 고쳐 주세요.</div></div>` : '';
     const A = pack(hit).map(g => grp(g, true)).join(''), B = pack(rest).map(g => grp(g)).join('');
     body().innerHTML = head + A + (!B ? '' : mine ? `<details class="phRest"${hit.length ? '' : ' open'}><summary>${picked ? '고른' : '그날'} 다른 사진 ${rest.length}장</summary>${B}</details>` : B) + more;
     bind();
     const bs = [...body().querySelectorAll('[data-i]')]; bs.forEach(b => b.onclick = () => { const i = +b.dataset.i; i < hit.length ? big(hit, i) : big(rest, i - hit.length); });
     ['#phS', '#phE'].forEach(s => { const el = $(s); if (el) el.onchange = setWin; });
+    body().querySelectorAll('[data-h]').forEach(b => b.onclick = () => keepWin(win[1] - b.dataset.h * 36e5, win[1]));
     // 화면에 보이는 것만 한 장씩 작게 만들어 폰이 느려지지 않게 함
-    const q = []; let busy = false;
+    const q = []; let busy = 0;
     const next = async () => {
-      if (busy) return; busy = true;
-      while (q.length && my === run) {
-        const b = q.shift();
-        try { const im = await createImageBitmap(await flat[+b.dataset.i].file(), { resizeWidth: 320, resizeQuality: 'low' }), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); im.close(); b.replaceChildren(c); } catch (e) { b.textContent = '미리보기 안 됨'; }
-      }
-      busy = false;
+      if (busy >= 4) return; busy++;
+      while (q.length && my === run) { const b = q.shift(); try { b.replaceChildren(await thumb(await flat[+b.dataset.i].file())); } catch (e) { b.textContent = '미리보기 안 됨'; } }
+      busy--;
     };
-    const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); q.push(e.target); } }); next(); }, { root: $('#photoSheet .box'), rootMargin: '300px' });
+    const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); q.push(e.target); } }); for (let k = 0; k < 4; k++) next(); }, { root: $('#photoSheet .box'), rootMargin: '300px' });
     bs.forEach(b => io.observe(b));
   }
 
@@ -192,7 +244,10 @@ const Photos = (() => {
     const s = $('#phS').value, e = $('#phE').value; if (!s || !e) return;
     const base = workDay(trip.t), on = h => { const d = new Date(`${base}T${h}`); return +h.slice(0, 2) < DB.settings.dayStart ? new Date(+d + DAY) : d; }; // 새벽 시각은 다음날
     const a = on(s); let b = on(e); if (b <= a) b = new Date(+b + DAY);
-    win = [+a, +b + 59999]; trip.ps = localDT(a); trip.pe = localDT(b);
+    keepWin(+a, +b + 59999);
+  }
+  function keepWin(a, b) {
+    win = [a, b]; trip.ps = localDT(new Date(a)); trip.pe = localDT(new Date(b));
     const r = DB.trips.find(x => x.id === trip.id); if (r) { r.ps = trip.ps; r.pe = trip.pe; save(); }
     if (T && T.id === trip.id) { T.ps = trip.ps; T.pe = trip.pe; }
     find();
@@ -201,5 +256,5 @@ const Photos = (() => {
   $('#phPrev').onclick = () => move(-1); $('#phNext').onclick = () => move(1);
   $('#phFile').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; run++; body().innerHTML = '<div class="empty">촬영 시각을 읽고 있어요…</div>'; const L = fs.map(f => ({ t: 0, f, name: f.name, file: async () => f })); await pool(L, async x => { x.t = await shotAt(x.f) || timeOf(x.name) || x.f.lastModified; }); picked = L; find(); };
   $('#tPhoto').onclick = () => open({ ...T, ...($('#tTime').value !== T.t && { ps: '', pe: '' }), t: $('#tTime').value || T.t, from: $('#tFrom').value, to: $('#tTo').value, memo: $('#tMemo').value });
-  return { open, timeOf, exifTime, windowOf };
+  return { open, timeOf, exifTime, exifThumb, windowOf };
 })();

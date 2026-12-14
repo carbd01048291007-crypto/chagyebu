@@ -790,7 +790,7 @@ $('#resFile').onchange = async e => {
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
 
 // ---------- 의견 보내기: 글을 복사해 주고 카톡 채널 채팅을 엶 (서버가 없어 여기서 바로 보낼 수는 없음) ----------
-const VER = 'v31', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
+const VER = 'v32', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
 const FB = { '바라는 기능': '예) 이번 달 목표 금액을 정할 수 있으면 좋겠어요', '고칠 점': '예) 글씨가 더 컸으면 좋겠어요', '오류': '예) 캡처를 골랐는데 금액이 안 나와요.\n무엇을 눌렀을 때 그랬는지 적어 주세요' };
 let fbKind = '바라는 기능';
 const fbMsg = () => {
