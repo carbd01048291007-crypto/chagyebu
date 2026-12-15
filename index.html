@@ -300,6 +300,18 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
   <div id="fbSend" class="hide"></div>
 </div></div>
 
+<!-- 설치 전 테스터 등록 -->
+<div class="sheet" id="instSheet"><div class="box">
+  <h2><span>설치 전에 적어 주세요</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
+  <div class="note">테스트 안내와 오류 확인 연락을 드릴 때 써요.</div>
+  <label for="isName">이름</label><input id="isName" autocomplete="name" maxlength="20">
+  <label for="isTel">전화번호</label><input id="isTel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="010-0000-0000">
+  <div class="note" style="margin-top:12px">차배달탁송이 <b>이름과 전화번호</b>를 <b>테스트 안내와 오류 확인 연락</b>에만 써요. 차배달탁송의 구글 시트에 보관하고, 테스트가 끝나고 1개월 뒤에 지워요. 동의하지 않아도 설치하고 쓸 수 있어요.</div>
+  <label style="display:flex;align-items:center;gap:10px;min-height:48px;margin:4px 0 0;font-size:16px;color:var(--ink);cursor:pointer"><input type="checkbox" id="isOk" style="width:24px;height:24px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--blue)">동의합니다</label>
+  <div class="save"><button class="btn" id="isGo">등록하고 설치하기</button></div>
+  <button class="btn gray" id="isSkip" style="margin-top:0">등록 안 하고 설치하기</button>
+</div></div>
+
 <!-- 크롬으로 옮기기 -->
 <div class="sheet" id="mvSheet"><div class="box">
   <h2><span id="mvTitle">크롬으로 옮기기</span><button data-close aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></h2>
@@ -796,7 +808,7 @@ $('#resFile').onchange = async e => {
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
 
 // ---------- 의견 보내기: 글을 복사해 주고 카톡 채널 채팅을 엶 (서버가 없어 여기서 바로 보낼 수는 없음) ----------
-const VER = 'v33', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
+const VER = 'v34', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
 const FB = { '바라는 기능': '예) 이번 달 목표 금액을 정할 수 있으면 좋겠어요', '고칠 점': '예) 글씨가 더 컸으면 좋겠어요', '오류': '예) 캡처를 골랐는데 금액이 안 나와요.\n무엇을 눌렀을 때 그랬는지 적어 주세요' };
 let fbKind = '바라는 기능';
 const fbMsg = () => {
@@ -830,19 +842,26 @@ async function kakaoStep(msg, back, done) {
 
 // ---------- 테스터 등록: 이름·전화번호는 폰에 저장하지 않고, 사장님 구글 시트로만 보냄 ----------
 function tsDraw() { const d = DB.settings.tester; $('#tsState').textContent = d ? `${d.slice(5).replace('-', '월 ')}일에 등록했어요. 번호가 바뀌었으면 다시 보내 주세요.` : '테스트 안내와 오류 확인 연락을 받을 분만 적어 주세요. 안 적어도 차계부는 그대로 쓸 수 있어요.'; }
-$('#tsTel').oninput = e => { const n = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = n.length > 7 ? `${n.slice(0, 3)}-${n.slice(3, -4)}-${n.slice(-4)}` : n; };
+$('#tsTel').oninput = $('#isTel').oninput = e => { const n = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = n.length > 7 ? `${n.slice(0, 3)}-${n.slice(3, -4)}-${n.slice(-4)}` : n; };
+// 이름·전화번호·동의 확인. 틀리면 알려 주고 false
+function tsCheck(nm, tl, ok) {
+  const name = $(nm).value.trim(), tel = $(tl).value;
+  if (!name) { toast('이름을 적어 주세요'); $(nm).focus(); return false; }
+  if (!/^01\d-\d{3,4}-\d{4}$/.test(tel)) { toast('전화번호를 다시 확인해 주세요'); $(tl).focus(); return false; }
+  if (!$(ok).checked) { toast('동의 칸을 눌러 주세요'); return false; }
+  return { name, tel };
+}
 // 사장님 구글 설문지로 바로 보냄. 구글이 답을 읽게 해 주지 않아서 인터넷이 끊긴 것만 알 수 있음 → 그때는 카톡으로 보내기
 const TS_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSf8xl485czuGX80H7J7QxIeECVnRv5hr4V5AtaXUDXlHS1xNw/formResponse';
+const tsPost = (name, tel, signal) => fetch(TS_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, signal, body: new URLSearchParams({ 'entry.1727314505': name, 'entry.2056107304': tel, 'entry.2054762966': '동의함' }) });
 $('#tsSend').onclick = async () => {
-  const name = $('#tsName').value.trim(), tel = $('#tsTel').value, btn = $('#tsSend');
-  if (!name) { toast('이름을 적어 주세요'); return $('#tsName').focus(); }
-  if (!/^01\d-\d{3,4}-\d{4}$/.test(tel)) { toast('전화번호를 다시 확인해 주세요'); return $('#tsTel').focus(); }
-  if (!$('#tsOk').checked) return toast('동의 칸을 눌러 주세요');
+  const v = tsCheck('#tsName', '#tsTel', '#tsOk'), btn = $('#tsSend'); if (!v) return;
+  const { name, tel } = v;
   const done = () => { DB.settings.tester = ymd(new Date()); save(); $('#tsName').value = $('#tsTel').value = ''; $('#tsOk').checked = false; tsDraw(); toast('등록했어요. 고맙습니다'); };
   btn.disabled = true; btn.textContent = '보내는 중…';
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
   try {
-    await fetch(TS_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', signal: stop.signal, body: new URLSearchParams({ 'entry.1727314505': name, 'entry.2056107304': tel, 'entry.2054762966': '동의함' }) });
+    await tsPost(name, tel, stop.signal);
     done();
   } catch {
     toast('바로 보내지 못했어요. 카톡으로 보내 주세요');
@@ -861,7 +880,7 @@ const notChrome = isAnd && (inApp || /SamsungBrowser|Whale|EdgA|Firefox|OPR/.tes
 const instNote = t => $('#installNote').innerHTML = t;
 const showInst = on => $('#installCard').classList.toggle('hide', !on);
 async function doInstall() {
-  const p = deferred; deferred = null; instWait = false; p.prompt();
+  const p = deferred; deferred = null; instWait = false; $('#installBtn').textContent = '설치하기'; p.prompt();
   const { outcome } = await p.userChoice;
   if (outcome === 'accepted') instNote('✅ 설치하고 있어요. 잠시 뒤 바탕화면에 <b>차계부</b> 그림이 생겨요.'); else instNote('설치를 취소했어요. 다시 하려면 화면을 새로 열어 주세요.');
 }
@@ -872,20 +891,40 @@ if (!isApp) {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (sessionStorage.getItem('noInst') !== '1') showInst(true); instNote('버튼을 누르고 <b>[설치]</b>를 누르면 끝이에요.'); });
 addEventListener('appinstalled', () => { toast('설치했어요. 바탕화면에서 차계부를 누르세요'); showInst(false); });
 $('#installX').onclick = () => { sessionStorage.setItem('noInst', '1'); showInst(false); };
-$('#installBtn').onclick = () => {
+// 크롬 설치 창은 '버튼을 누른 그 순간'에만 열 수 있어서, 이 함수는 버튼 누를 때 바로 불러야 함
+function runInstall() {
   const url = location.origin + location.pathname + '?install=1';
   if (deferred) return doInstall();
-  if (notChrome) return Move.open();
   if (isIOS) {
     if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
     return instNote('아이폰은 버튼 한 번으로 설치가 안 돼요. 이렇게 해 주세요.<br>① 아래 <b>공유 버튼(□↑)</b> 누르기<br>② <b>[홈 화면에 추가]</b> 누르기');
   }
   if (instWait) return; instWait = true; instNote('설치 준비 중이에요…');
-  const t0 = Date.now(), iv = setInterval(() => { // 크롬이 준비될 때까지 잠깐 기다림
-    if (deferred) { clearInterval(iv); instWait = false; instNote('준비됐어요. <b>설치하기</b>를 한 번 더 눌러 주세요.'); }
+  const t0 = Date.now(), iv = setInterval(() => { // 크롬이 준비될 때까지 잠깐 기다림 (화면을 열자마자 누르면 아직 준비 전일 수 있음)
+    if (deferred) { clearInterval(iv); instWait = false; $('#installBtn').textContent = '지금 설치하기'; $('#installCard').scrollIntoView({ block: 'center' }); instNote('준비됐어요. <b>[지금 설치하기]</b>를 눌러 주세요.'); }
     else if (Date.now() - t0 > 5000) { clearInterval(iv); instWait = false; instNote('이미 설치했다면 바탕화면에서 <b>차계부</b>를 누르세요.<br>아니면 크롬 오른쪽 위 <b>⋮ → [홈 화면에 추가]</b>를 눌러 주세요.'); }
   }, 200);
+}
+$('#installBtn').onclick = () => {
+  if (notChrome) return Move.open();
+  if (isIOS && /KAKAOTALK/i.test(UA)) return runInstall(); // 사파리로 옮긴 뒤에 적게 함
+  // 처음 설치할 때 한 번만 이름·전화번호를 물어봄 (안 적어도 설치됨)
+  if (!DB.settings.tester && sessionStorage.getItem('instAsked') !== '1') return openSheet('#instSheet');
+  runInstall();
 };
+function instDone() {
+  sessionStorage.setItem('instAsked', '1');
+  $('#instSheet').classList.remove('show'); $('#isName').value = $('#isTel').value = ''; $('#isOk').checked = false;
+  runInstall();
+}
+$('#isGo').onclick = () => {
+  const v = tsCheck('#isName', '#isTel', '#isOk'); if (!v) return;
+  // 기다리지 않고 보냄: 기다리면 '누른 순간'이 지나서 크롬 설치 창이 안 열림
+  tsPost(v.name, v.tel).then(() => { DB.settings.tester = ymd(new Date()); save(); tsDraw(); },
+    () => { $('#tsName').value = v.name; $('#tsTel').value = v.tel; toast('등록을 못 보냈어요. 설정 → 테스터 등록에서 다시 보내 주세요'); });
+  instDone();
+};
+$('#isSkip').onclick = instDone;
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 
 const SHARED_OPEN = location.search.includes('shared=1');
