@@ -193,8 +193,24 @@ details.fold>summary .i{color:var(--sub);transform:rotate(90deg);transition:tran
       <button class="btn gray" id="distBtn" style="margin-top:10px"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>거리 자동으로 찾기</button>
       <div class="note" id="distNote" style="margin-top:6px">주소로 거리를 못 찾으면 아래에 km를 직접 넣어 주세요.</div>
       <label>운행 거리 (km)</label><input id="cKm" type="number" inputmode="decimal" placeholder="예) 25">
-      <label>사용 앱 (수수료 계산)</label><div class="chips" id="cApps"></div>
-      <label>교통비 (예상)</label><input id="cMove" type="number" inputmode="numeric" placeholder="0">
+      <label for="cFare">받을 요금 (원)</label><input id="cFare" type="number" inputmode="numeric">
+      <label>사용 앱</label><div class="chips" id="cApps"></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>나가는 돈</h3>
+      <label for="cFee">수수료 (원)</label><input id="cFee" type="number" inputmode="numeric">
+      <div id="cTollBox"><label for="cToll">통행료 (원)</label><input id="cToll" type="number" inputmode="numeric" placeholder="0">
+        <div class="note" style="margin-top:6px">콜카드에 말이 없으면 기사님이 내는 돈이에요.</div></div>
+      <label for="cMove">돌아오는 교통비 (원)</label><input id="cMove" type="number" inputmode="numeric" placeholder="0">
+      <div id="cFuelBox"><label style="display:flex;align-items:center;gap:10px;min-height:48px;margin:8px 0 0;font-size:16px;color:var(--ink);cursor:pointer"><input type="checkbox" id="cFuelOn" style="width:24px;height:24px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--blue)">기름값을 내가 내요</label>
+        <div class="note">보통 차주님이 내요. 내가 내는 콜일 때만 켜세요.</div>
+        <div id="cFuelIn" class="hide"><label for="cCar">차종</label><select id="cCar"></select>
+          <label>기름 종류</label><div class="chips" id="cKind"></div>
+          <div id="cRegBox" class="hide"><button type="button" class="btn gray" id="cLoc" style="margin-top:12px"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>내 위치 기름값 넣기</button><div class="note" style="margin-top:6px">위치는 지역 이름을 찾을 때만 써요.</div>
+            <div class="row"><div><label for="cSido">지역</label><select id="cSido"></select></div><div><label for="cSigun">시·군·구</label><select id="cSigun"></select></div></div></div>
+          <div class="row"><div><label for="cKmL">1리터에 가는 거리 (km)</label><input id="cKmL" type="number" inputmode="decimal"></div><div><label for="cOil" id="cOilTtl">1리터 값 (원)</label><input id="cOil" type="number" inputmode="numeric"></div></div>
+          <div class="note" id="cOilNote" style="margin-top:6px"></div><div class="note" id="cCarNote" style="margin-top:6px"></div>
+          <label for="cFuel">기름값 (원)</label><input id="cFuel" type="number" inputmode="numeric"></div></div>
+      <div class="row"><div><label for="cMin">운전 시간 (분)</label><input id="cMin" type="number" inputmode="numeric" placeholder="예) 90"></div><div><label for="cBack">돌아오는 시간 (분)</label><input id="cBack" type="number" inputmode="numeric" placeholder="예) 60"></div></div>
     </div>
     <div class="result" id="cResult"></div>
     <div class="card" id="distCard" style="margin-top:12px"><h3 id="distTtl">거리별 요금표</h3><div id="distTbl"></div>
@@ -493,7 +509,7 @@ function showTab(t) {
   $$('nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   ['home', 'ana', 'calc', 'set'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
   $('#fab').classList.toggle('hide', t !== 'home');
-  if (t === 'set') fillSettings(); if (t === 'calc') calc(); if (t === 'ana') Analysis.draw(); if (t === 'home') render();
+  if (t === 'set') fillSettings(); if (t === 'calc') { calc(); oilAuto(); } if (t === 'ana') Analysis.draw(); if (t === 'home') render();
   scrollTo(0, 0);
 }
 
@@ -684,26 +700,117 @@ async function checkShared() {
 let cKind = '대리', cApp = DB.settings.lastApp, DIST = null; // DIST: 종류별 [부터km, 미만km, 보통 요금, 낮은 편, 높은 편, 콜 수], null = 자료 부족
 $('#calcKind').onclick = e => { const b = e.target.closest('button'); if (!b) return; cKind = b.dataset.k; $$('#calcKind button').forEach(x => x.classList.toggle('on', x === b)); calc(); };
 const distRow = (kind, km) => DIST && DIST[kind].find(r => km >= r[0] && km < r[1]);
+// 빈칸이면 자동 값(칸 안의 흐린 글씨), 숫자를 적으면(0 포함) 그 값을 씀
+const orAuto = (id, auto) => { const v = $(id).value; return v === '' ? auto : Math.max(0, +v || 0); };
+// 차종별 1리터에 가는 거리(km). 승용·SUV·승합·1톤 = 정부 신고 복합연비(2WD, 작은 바퀴, 2026-12 확인. 단종된 경유차는 마지막 연식)
+// 5톤 이상 = 국토교통부 2024년 화물자동차 안전운송원가 고시의 톤급별 연비
+const CARS = [
+  ['경차·소형', [['모닝', '휘발유', 14.7], ['레이', '휘발유', 12.9], ['캐스퍼', '휘발유', 14.3]]],
+  ['승용차', [['아반떼', '휘발유', 14.3], ['아반떼 하이브리드', '휘발유', 21.2], ['쏘나타', '휘발유', 12.6], ['쏘나타', 'LPG', 9.6], ['쏘나타 하이브리드', '휘발유', 19.4],
+    ['K5', '휘발유', 12.6], ['K5', 'LPG', 9.7], ['K5 하이브리드', '휘발유', 19.8], ['그랜저 2.5', '휘발유', 11.6], ['그랜저', 'LPG', 7.7], ['그랜저 하이브리드', '휘발유', 18.4],
+    ['K8 2.5', '휘발유', 12], ['K8', 'LPG', 8], ['K8 하이브리드', '휘발유', 18.1], ['제네시스 G80 2.5', '휘발유', 10.5]]],
+  ['SUV', [['셀토스', '휘발유', 12.5], ['셀토스 하이브리드', '휘발유', 19.5], ['투싼', '휘발유', 12.2], ['투싼', '경유', 14.3], ['투싼 하이브리드', '휘발유', 17.4],
+    ['스포티지', '휘발유', 12.3], ['스포티지', 'LPG', 9.2], ['스포티지 하이브리드', '휘발유', 16.3], ['싼타페', '휘발유', 10.6], ['싼타페 하이브리드', '휘발유', 15.5],
+    ['쏘렌토', '휘발유', 10.8], ['쏘렌토', '경유', 14.3], ['쏘렌토 하이브리드', '휘발유', 15.7], ['팰리세이드', '휘발유', 9.7], ['팰리세이드 하이브리드', '휘발유', 14.1], ['제네시스 GV80 2.5', '휘발유', 9.3]]],
+  ['승합차', [['카니발', '휘발유', 9], ['카니발', '경유', 13.1], ['카니발 하이브리드', '휘발유', 14], ['스타리아', '경유', 11.6], ['스타리아', 'LPG', 7]]],
+  ['화물차', [['포터2·봉고3 1톤', '경유', 9], ['포터2·봉고3 1톤', 'LPG', 6.5], ['5톤 화물차', '경유', 4.3, 1], ['12톤 화물차', '경유', 3.9, 1], ['25톤 화물차', '경유', 2.9, 1]]],
+];
+const carKey = c => `${c[0]} (${c[1]})`, findCar = k => CARS.flatMap(g => g[1]).find(c => carKey(c) === k);
+// 기름값: 직접 적은 값 > 고른 지역 평균 > 시·도 평균 > 전국 평균. 하루 한 번 받는 오피넷 값(OILP)이 없으면 아래 값
+const OIL_WON = { 휘발유: 1808, 고급휘발유: 2233, 경유: 1800, LPG: 1178 }, OIL_DAY = '2026-12-24'; // 오피넷 전국 평균
+const OIL_URL = 'https://raw.githubusercontent.com/carbd01048291007-crypto/chagyebu/oil-data/oil_prices.json';
+let OILP = null; // { d: 날짜, all: {기름: 값}, sido: { 충북: { avg: {기름: 값}, sg: { 청주시: {기름: 값} } } } }
+const kindsOf = car => car && car[1] !== '휘발유' ? [car[1]] : car ? ['휘발유', '고급휘발유'] : ['휘발유', '고급휘발유', '경유', 'LPG'];
+const oilSet = () => {
+  const o = Object.assign({ on: false, car: '', kmL: 12, kind: '휘발유', wons: {}, sd: '', sg: '', loc: false }, DB.settings.calcOil), ks = kindsOf(findCar(o.car));
+  if (!ks.includes(o.kind)) o.kind = ks[0];
+  const S = OILP && OILP.sido[o.sd], G = S && S.sg[o.sg], day = OILP ? OILP.d : OIL_DAY;
+  const [auto, area] = G && G[o.kind] ? [G[o.kind], `${o.sd} ${o.sg}`] : S && S.avg[o.kind] ? [S.avg[o.kind], o.sd] : [(OILP && OILP.all[o.kind]) || OIL_WON[o.kind], '전국'];
+  o.auto = Math.round(auto); o.own = o.wons[o.kind] != null; o.won = o.own ? o.wons[o.kind] : o.auto;
+  o.note = `${area} 평균 ${won(o.auto)}원 (${+day.slice(5, 7)}월 ${+day.slice(8)}일, 오피넷)`; return o;
+};
+const oilKeep = x => { const { on, car, kmL, kind, wons, sd, sg, loc } = Object.assign(oilSet(), x); DB.settings.calcOil = { on, car, kmL, kind, wons, sd, sg, loc }; save(); oilFill(); calc(); };
+function oilFill() { // 칸에 저장된 값 채우기 (지금 적고 있는 칸은 그대로 둠)
+  const o = oilSet(), put = (q, v) => { if (document.activeElement !== $(q)) $(q).value = v; }, op = (l, v, first) => `<option value="">${first}</option>` + l.map(n => `<option${n === v ? ' selected' : ''}>${n}</option>`).join('');
+  put('#cCar', findCar(o.car) ? o.car : ''); put('#cKmL', o.kmL); put('#cOil', o.own ? o.won : '');
+  $('#cRegBox').classList.toggle('hide', !OILP); if (!OILP) return;
+  $('#cSido').innerHTML = op(Object.keys(OILP.sido), o.sd, '전국'); $('#cSigun').innerHTML = op(Object.keys((OILP.sido[o.sd] || { sg: {} }).sg), o.sg, '전체');
+}
+// 지도 주소를 오피넷 지역 이름으로 (예: 충청북도 청주시 흥덕구 → 충북, 청주시)
+function oilRegion(a) {
+  const full = a.province || a.state || a.city || '', m = full.match(/^(충청|전라|경상)(북|남)/), sh = m ? m[1][0] + m[2] : full.slice(0, 2);
+  const sd = Object.keys(OILP.sido).find(k => k.includes(sh)); if (!sh || !sd) return null;
+  const c = a.city || a.county || '', L = Object.keys(OILP.sido[sd].sg), sg = [`${c} ${a.borough}`, a.borough, c, a.county].map(n => n && L.find(k => k === n)).find(Boolean);
+  return { sd, sg: sg || '' };
+}
+let locAt = 0;
+async function oilLocate(quiet) {
+  const b = $('#cLoc'), say = t => { if (!quiet) toast(t); }; if (!OILP || b.disabled) return; b.disabled = true;
+  try {
+    const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 15000, maximumAge: quiet ? 600000 : 0 }));
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=ko&lat=${p.coords.latitude.toFixed(2)}&lon=${p.coords.longitude.toFixed(2)}`);
+    const g = oilRegion((await r.json()).address || {}); if (!g) throw 0; locAt = Date.now();
+    oilKeep(Object.assign({ loc: true }, g, quiet ? {} : { wons: {} })); say(`${g.sd} ${g.sg} 평균 기름값을 넣었어요`);
+  } catch (e) { say(e && e.code === 1 ? '위치 사용이 꺼져 있어요. 아래에서 지역을 골라 주세요.' : '위치를 못 찾았어요. 아래에서 지역을 골라 주세요.'); }
+  b.disabled = false;
+}
+async function oilAuto() { // 위치를 한 번 허락했으면 계산기를 열 때 지금 있는 지역으로 다시 맞춤 (30분에 한 번)
+  const o = oilSet(); if (!OILP || !o.on || !o.loc || Date.now() - locAt < 1800000) return;
+  try { if ((await navigator.permissions.query({ name: 'geolocation' })).state === 'granted') oilLocate(true); } catch (e) {}
+}
+async function oilLoad() {
+  try { OILP = JSON.parse(localStorage.getItem('chagyebu_oil')); } catch (e) {}
+  try { const r = await fetch(OIL_URL, { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); if (d.d && d.all && d.sido) { OILP = d; localStorage.setItem('chagyebu_oil', JSON.stringify(d)); } } } catch (e) {}
+  oilFill(); calc(); if (!$('#tab-calc').classList.contains('hide')) oilAuto();
+}
 function calc() {
   chips($('#cApps'), DB.settings.apps.map(a => a.name), cApp, v => { cApp = v; calc(); });
-  const km = +$('#cKm').value || 0, move = +$('#cMove').value || 0;
-  if (!km) { $('#cResult').innerHTML = '<div class="note">거리를 넣으면 보통 요금과 내 손에 남는 돈을 계산해 줘요.</div>'; }
-  else if (!DIST) $('#cResult').innerHTML = '<div class="note">요금표를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>';
-  else if (!(distRow(cKind, km) || [])[2]) $('#cResult').innerHTML = `<div class="note">${cKind} ${km}km는 모아 둔 콜이 적어서 요금을 알려 드리기 어려워요.</div>`;
-  else {
-    const [, , fare, low, high, n] = distRow(cKind, km);
-    const fee = Math.round(fare * appRate(cApp) / 100 / 10) * 10, net = fare - fee - move;
-    $('#cResult').innerHTML = `<div class="note">${cKind} 보통 요금 (${km}km)</div><div class="big">${won(fare)}원</div>
-      ${low ? `<div class="line"><span>보통 이 사이에서 받아요</span><span>${won(low)}~${won(high)}원</span></div>` : ''}${low && n < 20 ? '<div class="note">이 거리는 모아 둔 콜이 적어서 참고만 해 주세요.</div>' : ''}
-      <div class="line"><span>− ${cApp} 수수료 ${appRate(cApp)}%</span><b class="neg">${won(fee)}</b></div>
-      <div class="line"><span>− 교통비</span><b class="neg">${won(move)}</b></div>
-      <div class="line sum"><span>내 손에 남는 돈</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>
-      <button class="btn" id="calcRec">이 요금으로 운행 기록하기</button>`;
-    $('#calcRec').onclick = () => openTrip(null, { kind: cKind === '대리' ? '대리' : '탁송', app: cApp, fare, fee, move, from: $('#cFrom').value, to: $('#cTo').value, memo: cKind === '확대탁송' ? '확대탁송' : '', t: localDT(new Date()) });
+  const km = +$('#cKm').value || 0, tak = cKind !== '대리', row = (km && distRow(cKind, km)) || [], [, , usual, low, high, n] = row;
+  // 통행료·기름값은 탁송만 (대리운전은 손님 차에 손님이 타고 있어서 손님이 냄)
+  $('#cTollBox').classList.toggle('hide', !tak); $('#cFuelBox').classList.toggle('hide', !tak);
+  const oil = oilSet(), fuelOn = tak && oil.on; $('#cFuelOn').checked = oil.on; $('#cFuelIn').classList.toggle('hide', !oil.on);
+  const fare = orAuto('#cFare', usual || 0), autoFee = Math.round(fare * appRate(cApp) / 100 / 10) * 10, autoFuel = oil.kmL > 0 ? Math.round(km / oil.kmL * oil.won / 100) * 100 : 0;
+  const car = findCar(oil.car); $('#cOilTtl').textContent = `${oil.kind} 1리터 값`; $('#cOil').placeholder = `자동 ${won(oil.auto)}`;
+  chips($('#cKind'), kindsOf(car), oil.kind, v => { $('#cFuel').value = ''; oilKeep({ kind: v }); });
+  $('#cOilNote').textContent = oil.own ? `직접 넣은 값이에요. 지우면 ${oil.note}으로 계산해요.` : oil.note;
+  $('#cCarNote').textContent = (car ? car[3] ? '나라에서 정한 화물차 운송비 계산 기준이에요. 빈 차면 기름이 덜 들 수 있어요. ' : '나라에 신고된 연비예요. 연식, 바퀴 크기, 길에 따라 달라요. ' : '차종을 고르면 연비가 채워져요. 없는 차는 직접 넣어 주세요. ') + '숫자는 고칠 수 있어요.';
+  $('#cFare').placeholder = usual ? `비워 두면 보통 요금 ${won(usual)}` : '예) 70000';
+  $('#cFee').placeholder = fare ? `자동 ${won(autoFee)} (${cApp} ${appRate(cApp)}%)` : `자동 (${cApp} ${appRate(cApp)}%)`;
+  $('#cFuel').placeholder = autoFuel ? `자동 ${won(autoFuel)}` : '거리를 넣으면 자동 계산';
+  const fee = orAuto('#cFee', autoFee), toll = tak ? orAuto('#cToll', 0) : 0, move = orAuto('#cMove', 0), fuel = fuelOn ? orAuto('#cFuel', autoFuel) : 0;
+  const min = orAuto('#cMin', 0) + orAuto('#cBack', 0), net = fare - fee - toll - fuel - move, own = $('#cFare').value !== '', out = $('#cResult');
+  const kindNm = tak ? cKind : '대리';
+  if (!fare) {
+    out.innerHTML = `<div class="note">${!km ? '거리나 받을 요금을 넣으면 내 손에 남는 돈을 계산해 줘요.' : !DIST ? '요금표를 불러오지 못했어요. 받을 요금을 직접 넣으면 계산해 드려요.' : `${kindNm} ${km}km는 모아 둔 콜이 적어서 요금을 알려 드리기 어려워요. 받을 요금을 직접 넣으면 계산해 드려요.`}</div>`;
+  } else {
+    const line = (t, v) => `<div class="line"><span>− ${t}</span><b class="neg">${won(v)}</b></div>`;
+    out.innerHTML = `<div class="note">내 손에 남는 돈</div><div class="big"${net < 0 ? ' style="color:var(--red)"' : ''}>${won(net)}원</div>
+      ${min ? `<div class="line"><span>1시간에 버는 돈 (${[min >= 60 ? Math.floor(min / 60) + '시간' : '', min % 60 ? Math.round(min % 60) + '분' : ''].filter(Boolean).join(' ')} 걸림)</span><b>${won(Math.round(net / min * 60 / 100) * 100)}원</b></div>` : ''}
+      <div class="line"><span>${own ? '받을 요금' : `${kindNm} 보통 요금 (${km}km)`}</span><b>${won(fare)}</b></div>
+      ${line(`${cApp} 수수료`, fee)}${tak ? line('통행료', toll) : ''}${fuelOn ? line('기름값', fuel) : ''}${line('돌아오는 교통비', move)}
+      <div class="line sum"><span>남는 돈</span><b>${won(net)}원 (${pct(net, fare).toFixed(0)}%)</b></div>
+      ${low ? `<div class="line"><span>보통 받는 요금</span><span>${won(low)}~${won(high)}원</span></div>` : ''}${low && n < 20 ? '<div class="note">이 거리는 모아 둔 콜이 적어서 참고만 해 주세요.</div>' : ''}
+      ${tak && $('#cToll').value === '' ? '<div class="note">통행료를 아직 안 넣었어요. 유료 도로로 가면 남는 돈이 더 적어요.</div>' : ''}
+      ${fuel ? '<div class="note">운행 기록에는 기름값 칸이 없어서 메모에만 적혀요. 실제로 넣은 기름은 경비의 주유에 적어 주세요.</div>' : ''}
+      <button class="btn" id="calcRec">이 콜 운행 기록하기</button><button class="btn gray" id="calcClr">다른 콜 계산하기</button>`;
+    $('#calcClr').onclick = () => { ['#cFrom', '#cTo', '#cKm', '#cFare', '#cFee', '#cToll', '#cMove', '#cFuel', '#cMin', '#cBack'].forEach(q => $(q).value = ''); $('#distNote').textContent = '주소로 거리를 못 찾으면 아래에 km를 직접 넣어 주세요.'; calc(); scrollTo(0, 0); };
+    const memo = [cKind === '확대탁송' ? '확대탁송' : '', fuel ? `기름값 예상 ${won(fuel)}원` : ''].filter(Boolean).join(', ');
+    $('#calcRec').onclick = () => openTrip(null, { kind: tak ? '탁송' : '대리', app: cApp, fare, fee, move, toll, from: $('#cFrom').value, to: $('#cTo').value, memo, t: localDT(new Date()) });
   }
   distTable(km);
 }
-['#cKm', '#cMove'].forEach(s => $(s).addEventListener('input', calc));
+['#cKm', '#cFare', '#cFee', '#cToll', '#cMove', '#cFuel', '#cMin', '#cBack'].forEach(s => $(s).addEventListener('input', calc));
+{ // 기름값을 누가 내는지, 연비와 기름 단가는 다음에도 쓰게 저장
+  $('#cCar').innerHTML = '<option value="">직접 입력</option>' + CARS.map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option value="${carKey(c)}">${carKey(c)} ${c[2]}km</option>`).join('')}</optgroup>`).join('');
+  oilFill();
+  $('#cFuelOn').onchange = e => { oilKeep({ on: e.target.checked }); oilAuto(); };
+  $('#cCar').onchange = e => { const c = findCar(e.target.value); $('#cFuel').value = ''; e.target.blur(); oilKeep(c ? { car: carKey(c), kmL: c[2], kind: c[1] } : { car: '' }); };
+  $('#cKmL').oninput = e => oilKeep({ kmL: +e.target.value || 0 });
+  $('#cOil').oninput = e => { const o = oilSet(), w = Object.assign({}, o.wons); if (+e.target.value > 0) w[o.kind] = +e.target.value; else delete w[o.kind]; oilKeep({ wons: w }); };
+  $('#cSido').onchange = e => oilKeep({ sd: e.target.value, sg: '', loc: false, wons: {} });
+  $('#cSigun').onchange = e => oilKeep({ sg: e.target.value, loc: false, wons: {} });
+  $('#cLoc').onclick = () => oilLocate(false); oilLoad();
+}
 function distTable(km) {
   if (!DIST) return; const now = km ? distRow(cKind, km) : null;
   $('#distTtl').textContent = `${cKind === '대리' ? '대리운전' : cKind} 거리별 요금표`;
@@ -719,13 +826,13 @@ async function geo(q) {
 $('#distBtn').onclick = async () => {
   const a = $('#cFrom').value.trim(), b = $('#cTo').value.trim(), note = $('#distNote');
   if (!a || !b) { toast('출발지와 도착지를 넣어 주세요'); return; }
-  note.textContent = '거리를 찾는 중…';
+  note.textContent = '거리를 찾는 중…'; $('#cMin').value = '';
   try {
     const p1 = await geo(a); await new Promise(r => setTimeout(r, 1100)); const p2 = await geo(b);
     let km;
     try {
       const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${p1.join(',')};${p2.join(',')}?overview=false`);
-      const j = await r.json(); km = j.routes[0].distance / 1000; note.textContent = `도로 거리 약 ${km.toFixed(1)}km (오픈스트리트맵 기준, 실제 내비와 조금 다를 수 있어요)`;
+      const j = await r.json(); km = j.routes[0].distance / 1000; $('#cMin').value = Math.round(j.routes[0].duration / 60); note.textContent = `도로 거리 약 ${km.toFixed(1)}km, 운전 ${$('#cMin').value}분 (막히지 않을 때 기준이라 실제 내비와 다를 수 있어요)`;
     } catch (e) {
       const R = 6371, rad = x => x * Math.PI / 180, dLat = rad(p2[1] - p1[1]), dLon = rad(p2[0] - p1[0]);
       const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(p1[1])) * Math.cos(rad(p2[1])) * Math.sin(dLon / 2) ** 2;
@@ -808,7 +915,7 @@ $('#resFile').onchange = async e => {
 $('#wipeBtn').onclick = () => { if (confirm('운행·경비 기록을 전부 지울까요? 되돌릴 수 없어요.') && confirm('정말 지울까요?')) { DB.trips = []; DB.expenses = []; save(); toast('모두 지웠어요'); } };
 
 // ---------- 의견 보내기: 글을 복사해 주고 카톡 채널 채팅을 엶 (서버가 없어 여기서 바로 보낼 수는 없음) ----------
-const VER = 'v35', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
+const VER = 'v36', FB_URL = 'https://pf.kakao.com/_RxhTuxj/chat';
 const FB = { '바라는 기능': '예) 이번 달 목표 금액을 정할 수 있으면 좋겠어요', '고칠 점': '예) 글씨가 더 컸으면 좋겠어요', '오류': '예) 캡처를 골랐는데 금액이 안 나와요.\n무엇을 눌렀을 때 그랬는지 적어 주세요' };
 let fbKind = '바라는 기능';
 const fbMsg = () => {
