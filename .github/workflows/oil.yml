@@ -1,0 +1,25 @@
+name: 지역별 기름값 받기
+on:
+  schedule:
+    - cron: '20 21 * * *' # 한국 시각 아침 6시 20분
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: oil
+jobs:
+  oil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/oil.mjs /tmp/oil_prices.json
+        env:
+          OPINET_KEY: ${{ secrets.OPINET_KEY }}
+      - name: oil-data 가지에 저장
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch origin oil-data; then git checkout -B oil-data FETCH_HEAD; else git checkout --orphan oil-data; git rm -rfq .; fi
+          cp /tmp/oil_prices.json oil_prices.json
+          git add oil_prices.json
+          git diff --cached --quiet || { git commit -qm "기름값 $(TZ=Asia/Seoul date +%F)"; git push origin oil-data; }
